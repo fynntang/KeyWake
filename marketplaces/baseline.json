@@ -2,12 +2,13 @@
   "version": 1,
   "targets": {
     "x86_64-pc-windows-msvc": {
-      "host_input": "5c78554f22b73bef14b7e6eba3c6dee73083901d5ec85a2e5f3c8fc5ea09e934",
+      "host_input": "19db308b9eafa11cb93c6b6ce51025266f31c90ddb6c083c181724596242f3fa",
       "inputs": {
         "clipboard": "7759a38a2c8bf9ace9f144fb9d5a31d228c3017ad558d131dc81d6d3d048666c",
         "markdown": "3fc26aa2bb41dc120070add958c96123f7e8e2614327643d6b78b796ad0fe917",
         "polyglot": "4d51f6dc0fe478877d81c9c95aa57fd55bdbd30a1797f458ca1f65a0978a7706",
-        "scratchpad": "3763d68506ae23d4243763646359759d71edc903737bce9f475e800b03a45acc",
+        "scratchpad": "b6a364c3514b0d6fe8c59d53d0cb11483bcb3ba0a4bb4670212a868b3e526526",
+        "screenshot": "2d30e53698380954c2b65c8c39e63b1a847e42f8b8c22dc681f12869e19d94cb",
         "structured-data": "43c1d26ef33720afda5b3573045fcde3c791516741c6e9783a774da207c6bc2d",
         "todo": "567f7d42f379ca087951b1ecd008533defea11a2e12f103b5a806ccdc1509e5a"
       },
@@ -16,7 +17,7 @@
           "id": "scratchpad",
           "owner": "fynntang",
           "repo": "keywake",
-          "version": "0.1.0",
+          "version": "0.2.0",
           "name": {
             "zh": "计算稿纸",
             "en": "Math Scratchpad"
@@ -48,18 +49,25 @@
           ],
           "packages": [
             {
-              "bytes": 11118754,
-              "executable_sha256": "e1d2e868e0fc03bd9e50145394e66722318ab975e2a9f655587fb6ef2f6587e2",
-              "manifest_sha256": "694f0a0239582cd6bd71933e6e64c983fc629e21895ffe92fb9be523e9bc0662",
-              "sha256": "9192f1dd76673c30a6f29a546aa7a77ea8140b8410d48fc728faa3f7a7272af8",
               "target": "x86_64-pc-windows-msvc",
-              "url": "https://github.com/fynntang/KeyWake/releases/download/v0.0.0-alpha.20261219153212/KeyWake-Plugin-scratchpad-x86_64-pc-windows-msvc.zip"
+              "url": "https://github.com/fynntang/KeyWake/releases/download/v0.0.0-alpha.20261219180528/KeyWake-Plugin-scratchpad-x86_64-pc-windows-msvc.zip",
+              "sha256": "7614e34680be1b4de9fce34cd824b4d2336f18972a32f7b070e64bf09e28402a",
+              "executable_sha256": "fb6f24ddc4edde08c2b0728d71e191b423a8153c25a2668e32e2d7b91b1dd0c9",
+              "manifest_sha256": "cb8ca10b29b594677b98442f067d0b1ed67da1753f888b358f8ca74aef10880d",
+              "bytes": 11124421
             }
           ],
           "feedback": {
             "page": "https://github.com/fynntang/KeyWake/issues"
           },
           "releases": [
+            {
+              "version": "0.2.0",
+              "changes": {
+                "zh": "新增可撤销的分类示例和 LEN 长度计算。点选「乘方 2³ = 8」插入 2**3，^ 仍表示按位异或。",
+                "en": "Try examples by category, undo insertions and count characters with LEN. The power example inserts 2**3 for 2³ = 8. ^ still means bitwise XOR."
+              }
+            },
             {
               "version": "0.1.0",
               "changes": {
@@ -68,7 +76,7 @@
               }
             }
           ],
-          "bundled_bytes": 30169278
+          "bundled_bytes": 30223068
         },
         {
           "id": "todo",
@@ -394,16 +402,76 @@
             }
           ],
           "bundled_bytes": 30084250
+        },
+        {
+          "id": "screenshot",
+          "owner": "fynntang",
+          "repo": "keywake",
+          "version": "0.1.0",
+          "name": {
+            "zh": "截图",
+            "en": "Screenshot"
+          },
+          "description": {
+            "zh": "拖选当前屏幕的一块区域，复制、贴在桌面，或向下滚动拼成长图。",
+            "en": "Select part of your screen to copy, pin above other windows or stitch while scrolling down."
+          },
+          "keywords": [
+            "截图",
+            "截屏",
+            "贴图",
+            "滚动截图",
+            "screenshot",
+            "capture",
+            "pin image",
+            "scrolling screenshot",
+            "长图",
+            "屏幕截图",
+            "jietu",
+            "screen",
+            "snip",
+            "scroll"
+          ],
+          "author": "KeyWake",
+          "icon": "assets/screenshot.png",
+          "homepage": "https://github.com/fynntang/KeyWake",
+          "platforms": [
+            "x86_64-pc-windows-msvc"
+          ],
+          "packages": [
+            {
+              "target": "x86_64-pc-windows-msvc",
+              "url": "https://github.com/fynntang/KeyWake/releases/download/v0.0.0-alpha.20261219180528/KeyWake-Plugin-screenshot-x86_64-pc-windows-msvc.zip",
+              "sha256": "0136daa93a23d13c102db8490c4f75774018fcb6ce96f8bda9e6b7f3b0f9394d",
+              "executable_sha256": "0d0020d521ed0c7ea6c4d5ef242c546dcdbef1c725748e83a12fb9ff9496a9b6",
+              "manifest_sha256": "4309de9df06428aa55030d0ce81d72e8a520a17b1c67e42a78d262886b9af47f",
+              "bytes": 440750
+            }
+          ],
+          "feedback": {
+            "page": "https://github.com/fynntang/KeyWake/issues"
+          },
+          "releases": [
+            {
+              "version": "0.1.0",
+              "changes": {
+                "zh": "支持选区复制、跨屏贴图和手动滚动拼接。",
+                "en": "Copy a region, drag pinned images between displays and stitch scrolling captures."
+              }
+            }
+          ],
+          "bundled_bytes": 902528
         }
       ]
     },
     "aarch64-pc-windows-msvc": {
-      "host_input": "eb8a988dd2e06b9eb4d27df8049223baed896d7fddf2e1377fd71317e406dd4b",
+      "host_input": "00d8c01f4a9de921e6e330051a26a6018e48302907125133908e20a56d0de9ac",
       "inputs": {
         "clipboard": "a82f1c8f45fc3285502da6b08e5dd802c780495e53a25184314791156762f6d6",
         "markdown": "896e3e798a10808b4525e0e8baefa916835cb7debf4be9bd110ebc97fc5d17bc",
         "polyglot": "8a9f53d01a7dfa4849fe48bbb66894ab483c56f69bec43aa8e7cd243e2330583",
-        "scratchpad": "f5922e9a552fcbe420783ddaddcf76ff3d3bebe0f28a569ac222e052ab3cdaac",
+        "scratchpad": "c0df6cc35d136dda76b8ad96053428ff69ceb499058709e59958ba9d6aa7ae3b",
+        "screenshot": "b2cf57aa4aff358a26111f31b3e04331122b02e2d4539241722d73604f359244",
         "structured-data": "e5bea87373f4291028648accd1591c74ee05d9183d05e5e69314caaae1b69890",
         "todo": "b3b66b4b74c27a70dda3defb3001c37d2794595b50ec625824f14fa7b21dfd78"
       },
@@ -412,7 +480,7 @@
           "id": "scratchpad",
           "owner": "fynntang",
           "repo": "keywake",
-          "version": "0.1.0",
+          "version": "0.2.0",
           "name": {
             "zh": "计算稿纸",
             "en": "Math Scratchpad"
@@ -444,18 +512,25 @@
           ],
           "packages": [
             {
-              "bytes": 10603745,
-              "executable_sha256": "9585be5a9eb2653b673116aaa3ba7233d5fe72f1eaffeb76d522d591bdcc4606",
-              "manifest_sha256": "694f0a0239582cd6bd71933e6e64c983fc629e21895ffe92fb9be523e9bc0662",
-              "sha256": "abc824aa05a89698128af56c06518d2200fb59c261b806f31c00564323c4e507",
               "target": "aarch64-pc-windows-msvc",
-              "url": "https://github.com/fynntang/KeyWake/releases/download/v0.0.0-alpha.20261219153212/KeyWake-Plugin-scratchpad-aarch64-pc-windows-msvc.zip"
+              "url": "https://github.com/fynntang/KeyWake/releases/download/v0.0.0-alpha.20261219180528/KeyWake-Plugin-scratchpad-aarch64-pc-windows-msvc.zip",
+              "sha256": "eebefd2041bea8372346cf210c8a98e987c5defb46bf61f5d7a0bf41ed7dac11",
+              "executable_sha256": "860ae7b9a50ba2770f8e5ff2eee071a154134d0702b6217db8b01dc636b7c28e",
+              "manifest_sha256": "cb8ca10b29b594677b98442f067d0b1ed67da1753f888b358f8ca74aef10880d",
+              "bytes": 10615657
             }
           ],
           "feedback": {
             "page": "https://github.com/fynntang/KeyWake/issues"
           },
           "releases": [
+            {
+              "version": "0.2.0",
+              "changes": {
+                "zh": "新增可撤销的分类示例和 LEN 长度计算。点选「乘方 2³ = 8」插入 2**3，^ 仍表示按位异或。",
+                "en": "Try examples by category, undo insertions and count characters with LEN. The power example inserts 2**3 for 2³ = 8. ^ still means bitwise XOR."
+              }
+            },
             {
               "version": "0.1.0",
               "changes": {
@@ -464,7 +539,7 @@
               }
             }
           ],
-          "bundled_bytes": 25931966
+          "bundled_bytes": 25962204
         },
         {
           "id": "todo",
@@ -790,14 +865,73 @@
             }
           ],
           "bundled_bytes": 25804954
+        },
+        {
+          "id": "screenshot",
+          "owner": "fynntang",
+          "repo": "keywake",
+          "version": "0.1.0",
+          "name": {
+            "zh": "截图",
+            "en": "Screenshot"
+          },
+          "description": {
+            "zh": "拖选当前屏幕的一块区域，复制、贴在桌面，或向下滚动拼成长图。",
+            "en": "Select part of your screen to copy, pin above other windows or stitch while scrolling down."
+          },
+          "keywords": [
+            "截图",
+            "截屏",
+            "贴图",
+            "滚动截图",
+            "screenshot",
+            "capture",
+            "pin image",
+            "scrolling screenshot",
+            "长图",
+            "屏幕截图",
+            "jietu",
+            "screen",
+            "snip",
+            "scroll"
+          ],
+          "author": "KeyWake",
+          "icon": "assets/screenshot.png",
+          "homepage": "https://github.com/fynntang/KeyWake",
+          "platforms": [
+            "aarch64-pc-windows-msvc"
+          ],
+          "packages": [
+            {
+              "target": "aarch64-pc-windows-msvc",
+              "url": "https://github.com/fynntang/KeyWake/releases/download/v0.0.0-alpha.20261219180528/KeyWake-Plugin-screenshot-aarch64-pc-windows-msvc.zip",
+              "sha256": "b9597ae6c01d40e2dfcc2ffef3563259cee3dcb06c145f486d5a520a9d5b94c7",
+              "executable_sha256": "8bf219c7b4c0c6048cd6f407ad652d5af371675747dded5ad7150cc20eb72584",
+              "manifest_sha256": "4309de9df06428aa55030d0ce81d72e8a520a17b1c67e42a78d262886b9af47f",
+              "bytes": 414855
+            }
+          ],
+          "feedback": {
+            "page": "https://github.com/fynntang/KeyWake/issues"
+          },
+          "releases": [
+            {
+              "version": "0.1.0",
+              "changes": {
+                "zh": "支持选区复制、跨屏贴图和手动滚动拼接。",
+                "en": "Copy a region, drag pinned images between displays and stitch scrolling captures."
+              }
+            }
+          ],
+          "bundled_bytes": 796544
         }
       ]
     },
     "x86_64-apple-darwin": {
-      "host_input": "23a642abf0bce28b1ed016a56575432bbc025f4eef847460046036ef4703de50",
+      "host_input": "0b3d5e073a5dc90f2e24c1de474de010e192f2cb5fecf2a9ed1067bd4deb5812",
       "inputs": {
         "markdown": "e3df7213c7ed3d6154be60ed4be8fd98b238cbfd8fbe03f9aad59ac0b5640e0d",
-        "scratchpad": "2b5fbddfeb5e7fb241a16c5838f9ce63195b06d080646b6bf08e1b4956321f08",
+        "scratchpad": "83d342112f5e8b89857bf40a721e67cf5c1d75db1893764c61f2423c1e70749a",
         "structured-data": "cf12e6858958e9b7588607f33a5e07eadb7b596ef1349afea3628f5f35f7cbf1",
         "todo": "fc90ce58781602dfbef0d0f6ac5cbdbfa19bbb44b9eeedccdf21d0820146bc5c"
       },
@@ -806,7 +940,7 @@
           "id": "scratchpad",
           "owner": "fynntang",
           "repo": "keywake",
-          "version": "0.1.0",
+          "version": "0.2.0",
           "name": {
             "zh": "计算稿纸",
             "en": "Math Scratchpad"
@@ -838,18 +972,25 @@
           ],
           "packages": [
             {
-              "bytes": 11108801,
-              "executable_sha256": "6cfce85495faec96cd6395cc2d9661b7ff449badb13e5505b891103376ffb7bf",
-              "manifest_sha256": "694f0a0239582cd6bd71933e6e64c983fc629e21895ffe92fb9be523e9bc0662",
-              "sha256": "ee3ba49e24676006652809b28e542dad38d73f6e03e53a257daa262fa2ba6170",
               "target": "x86_64-apple-darwin",
-              "url": "https://github.com/fynntang/KeyWake/releases/download/v0.0.0-alpha.20261219153212/KeyWake-Plugin-scratchpad-x86_64-apple-darwin.zip"
+              "url": "https://github.com/fynntang/KeyWake/releases/download/v0.0.0-alpha.20261219180528/KeyWake-Plugin-scratchpad-x86_64-apple-darwin.zip",
+              "bytes": 11114300,
+              "sha256": "d6ddddc01ac16358085601e2a5758bed6c1bdcd75f3acac6de09c7268e93d0f3",
+              "executable_sha256": "d97404472612de43cdd4030d3d7c374d9f6e74fcab66673803f20072d7cf3e93",
+              "manifest_sha256": "cb8ca10b29b594677b98442f067d0b1ed67da1753f888b358f8ca74aef10880d"
             }
           ],
           "feedback": {
             "page": "https://github.com/fynntang/KeyWake/issues"
           },
           "releases": [
+            {
+              "version": "0.2.0",
+              "changes": {
+                "zh": "新增可撤销的分类示例和 LEN 长度计算。点选「乘方 2³ = 8」插入 2**3，^ 仍表示按位异或。",
+                "en": "Try examples by category, undo insertions and count characters with LEN. The power example inserts 2**3 for 2³ = 8. ^ still means bitwise XOR."
+              }
+            },
             {
               "version": "0.1.0",
               "changes": {
@@ -858,7 +999,7 @@
               }
             }
           ],
-          "bundled_bytes": 31651054
+          "bundled_bytes": 31669500
         },
         {
           "id": "todo",
@@ -1060,10 +1201,10 @@
       ]
     },
     "aarch64-apple-darwin": {
-      "host_input": "240a0fb313f1a7b1f1878f149dcf45326ecc9c6e29df75a1cd8d883199cc6876",
+      "host_input": "109b7c870f5916a606846e61402be4892033e69bfdbd33740b60cc1eae0a864e",
       "inputs": {
         "markdown": "e1daba8e582b808f34d02789b48092378c3b2583d3fc6e2c4d11ed33fd50484f",
-        "scratchpad": "32bce2a7b43b5d7ef631db965dfcdfba72bce7bae957dcb35f08b3141f1cc9c8",
+        "scratchpad": "1a967c4891e99eb5498921855425b1584db58fd824c9498fa4dd6581a9a91931",
         "structured-data": "b51324cb34c2367eb6f0996d844e38efa520b344cad335ce34d2f2156e7818ea",
         "todo": "d95ff73b66b450ae4002ba07e654342deeb37a1a4c7bb39263ef025306e0c52b"
       },
@@ -1072,7 +1213,7 @@
           "id": "scratchpad",
           "owner": "fynntang",
           "repo": "keywake",
-          "version": "0.1.0",
+          "version": "0.2.0",
           "name": {
             "zh": "计算稿纸",
             "en": "Math Scratchpad"
@@ -1104,18 +1245,25 @@
           ],
           "packages": [
             {
-              "bytes": 10512503,
-              "executable_sha256": "81ad3807ef87b7cce4ccd0e91bf9d27531da3cdb0e042e111d913af7bfa74b29",
-              "manifest_sha256": "694f0a0239582cd6bd71933e6e64c983fc629e21895ffe92fb9be523e9bc0662",
-              "sha256": "00586fb16981fa9132f82de1dbdf997ea154666dca48b66e0ea2c173ee9367ba",
               "target": "aarch64-apple-darwin",
-              "url": "https://github.com/fynntang/KeyWake/releases/download/v0.0.0-alpha.20261219153212/KeyWake-Plugin-scratchpad-aarch64-apple-darwin.zip"
+              "url": "https://github.com/fynntang/KeyWake/releases/download/v0.0.0-alpha.20261219180528/KeyWake-Plugin-scratchpad-aarch64-apple-darwin.zip",
+              "bytes": 10516771,
+              "sha256": "be4da826e67cf868100da8e42efc12a66c541d78ce9c0a89d1834c5a1f8630f1",
+              "executable_sha256": "bb9ec4fadf5eae06f72f5a7ba0058a7738199639a31a0b7a71ddf0706ea48c8b",
+              "manifest_sha256": "cb8ca10b29b594677b98442f067d0b1ed67da1753f888b358f8ca74aef10880d"
             }
           ],
           "feedback": {
             "page": "https://github.com/fynntang/KeyWake/issues"
           },
           "releases": [
+            {
+              "version": "0.2.0",
+              "changes": {
+                "zh": "新增可撤销的分类示例和 LEN 长度计算。点选「乘方 2³ = 8」插入 2**3，^ 仍表示按位异或。",
+                "en": "Try examples by category, undo insertions and count characters with LEN. The power example inserts 2**3 for 2³ = 8. ^ still means bitwise XOR."
+              }
+            },
             {
               "version": "0.1.0",
               "changes": {
@@ -1124,7 +1272,7 @@
               }
             }
           ],
-          "bundled_bytes": 30723806
+          "bundled_bytes": 30746700
         },
         {
           "id": "todo",
