@@ -126,14 +126,22 @@ def plan(root, target, metadata, baseline):
     extra = ["LICENSE", "examples/hello/**/*"]
     if target.endswith("-pc-windows-msvc"):
         extra += ["scripts/installer/**/*", "scripts/windows-dist.ps1"]
-        if (root / "README.md").is_file():
-            host.append((root / "README.md").read_text("utf-8").split("## 从源码构建")[0])
     for pattern in extra:
         for path in sorted(root.glob(pattern)):
             if path.is_file() and "target" not in path.relative_to(root).parts:
                 host.append((path.relative_to(root).as_posix(), digest(path.read_bytes())))
     output["host_input"] = digest(json.dumps(host).encode())
-    output["build_host"] = not previous or previous.get("host_input") != output["host_input"]
+    # The guide ships with the next launcher build. Documentation alone never republishes it.
+    # v0.0.0-alpha.20261219153212 also hashed the README prefix. These exact pairs were
+    # recomputed on its clean tree without that prefix. Retire after the next baseline.
+    prior = previous.get("host_input") if previous else None
+    prior = {
+        "4c58ccfc37059416a17c1b472f50ee8190b8a850e89740fcae4b1d498bb7179d":
+            "8150b179c4ae745ea1e873c6ac2b49e9b7fa9d4fef7a579e1ffcdc39434e558e",
+        "2a17cfa4f478e7f1f539063a187e9f4c97837ef85f024255818b5f4eb9a51c8d":
+            "4daa5ab953915eefaeb048240e2bc81adf6e096748c1c6eb43308dab1e889147",
+    }.get(prior, prior)
+    output["build_host"] = prior != output["host_input"]
     for item in load(root / "marketplaces/index.json")["plugins"]:
         plugin = item["id"]
         if (item["owner"], item["repo"]) != ("fynntang", "keywake") or not re.fullmatch("[a-z0-9-]+", plugin):

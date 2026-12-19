@@ -55,6 +55,13 @@ class Increment(unittest.TestCase):
         self.assertTrue(self.run_plan()["build_host"])
         self.assertEqual(len(self.run_plan()["reuse"]), 2)
 
+    def test_docs_do_not_trigger_release(self):
+        (self.root / "README.md").write_text("home")
+        (self.root / "docs").mkdir(exist_ok=True)
+        (self.root / "docs/usage.md").write_text("guide")
+        self.assertFalse(self.run_plan()["build_host"])
+        self.assertEqual(len(self.run_plan()["reuse"]), 2)
+
     def test_plugin_only(self):
         self.assertFalse(self.run_plan()["build_host"])
         (self.root / "plugins/todo/icon.png").write_bytes(b"new")
