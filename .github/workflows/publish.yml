@@ -113,7 +113,6 @@ jobs:
           base="https://github.com/$GH_REPO/releases/download/$TAG"
           if compgen -G "dist/KeyWake-Portable-*" >/dev/null; then
             gh api "repos/$GH_REPO/contents/docs/release-template.md?ref=$GITHUB_SHA" --jq .content | base64 -d | sed "s|@BASE@|$base|g" > notes.md
-            sed -i '1c## 本次更新\n\n新增 Windows 和 macOS 安装版、便携版及独立插件发行。' notes.md
           else
             echo '## 本次插件更新' > notes.md
             echo '在轻唤插件市场手动刷新官方目录，查看插件详情和版本记录。本次不更新启动器。' >> notes.md

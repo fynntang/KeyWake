@@ -4235,7 +4235,7 @@ dependencies = [
 
 [[package]]
 name = "keywake"
-version = "0.0.0-alpha.20261219153212"
+version = "0.0.0-alpha.20261219172646"
 dependencies = [
  "async-channel",
  "embed-resource",
