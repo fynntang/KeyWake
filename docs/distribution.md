@@ -1,6 +1,6 @@
 # 四目标打包与增量发行
 
-推送到本仓库的 `codex/alpha-YYYYMMDDHHmmss` 验证分支，四个目标自动使用该时间戳生成安装包地址。Actions 中手动运行 **KeyWake distribution** 仅供验证，勾选 check_baseline 可仅检查四个原生目标是否全部复用。构建任务只有读取权限，不会自动创建标签或发布。四个原生构建必须全部通过，汇总才产生 `KeyWake-release`。不混用不同提交的附件。各目标共用 `launcher/Cargo.toml` 的版本，更新时同步 Cargo.lock、launcher/keywake.rc 和 README，使用一次性本机时间戳 `0.0.0-alpha.YYYYMMDDHHmmss`。
+推送到本仓库的 `codex/alpha-YYYYMMDDHHmmss` 验证分支，四个目标自动使用该时间戳生成安装包地址。Actions 中手动运行 **KeyWake distribution** 仅供验证，勾选 check_baseline 可仅检查四个原生目标是否全部复用。构建任务只有读取权限，不会自动创建标签或发布。四个原生构建必须全部通过，汇总才产生 `KeyWake-release`。不混用不同提交的附件。各目标共用 `launcher/Cargo.toml` 的版本，更新启动器时同步 Cargo.lock 和 launcher/keywake.rc，README 不绑定版本，Windows 随包说明来自 docs/usage.md，使用一次性本机时间戳 `0.0.0-alpha.YYYYMMDDHHmmss`。
 
 | 设备 | Rust TARGET（索引标识与附件后缀） |
 |---|---|
