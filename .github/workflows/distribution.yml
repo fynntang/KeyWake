@@ -3,6 +3,11 @@ on:
   push:
     branches: [codex/alpha-20261219153212]
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Unique v0.0.0-alpha.YYYYMMDDHHmmss tag (empty uses launcher version)'
+        type: string
+        required: false
 permissions:
   contents: read
 jobs:
@@ -40,7 +45,13 @@ jobs:
           cache-on-failure: true
       - name: Plan reviewed inputs
         shell: bash
+        env:
+          TAG: ${{ inputs.release_tag }}
         run: |
+          if [[ -n "$TAG" ]]; then
+            [[ "$TAG" =~ ^v0\.0\.0-alpha\.[0-9]{14}$ ]]
+            echo "KEYWAKE_RELEASE_TAG=$TAG" >> "$GITHUB_ENV"
+          fi
           mkdir -p target
           python -B scripts/test_increment.py
           opts=()
@@ -75,8 +86,11 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           path: target/downloads
-      - run: |
+      - env:
+          TAG: ${{ inputs.release_tag }}
+        run: |
           python3 -B scripts/test_aggregate.py
+          if [[ -n "$TAG" ]]; then export KEYWAKE_RELEASE_TAG="$TAG"; fi
           python3 -B scripts/aggregate.py target/downloads target/publish
           cd target/publish && sha256sum -c SHA256SUMS.txt
       - uses: actions/upload-artifact@v4

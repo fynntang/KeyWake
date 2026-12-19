@@ -54,6 +54,9 @@ pub(super) fn url(input: &str) -> Result<Url, &'static str> {
 }
 
 fn redirect(from: &Url, location: &str) -> Result<Url, &'static str> {
+    if from.as_str() == crate::store::PUBLISHED {
+        return Err(REDIRECT);
+    }
     if location.contains('\\') || location.chars().any(char::is_control) {
         return Err(REDIRECT);
     }

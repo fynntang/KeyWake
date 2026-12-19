@@ -532,7 +532,7 @@ impl Launcher {
     }
 
     fn rescan(&mut self, w: &mut Window, cx: &mut Context<Self>) {
-        (self.plugins, self.errors) = scan(&self.root, self.lang);
+        self.scan_plugins();
         self.read_panel_options();
         self.refresh_grants();
         self.refresh_apps(true);

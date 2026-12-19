@@ -111,17 +111,18 @@ function Get-BundlePaths([IO.DirectoryInfo]$Directory, [string]$Base = $bundle) 
 
 $actual = @(Get-BundlePaths ([IO.DirectoryInfo]::new($bundle)))
 if ($ReleaseBase) { $separate = @(Get-BundlePaths ([IO.DirectoryInfo]::new($packages)) $packages) }
-Add-BundleFile 'KeyWake.exe' "$release/KeyWake.exe"
-& "$PSScriptRoot/verify-icon.ps1" -Program "$bundle/KeyWake.exe"
-Add-BundleFile 'LICENSE' "$root/LICENSE"
-Add-BundleFile '使用说明.txt'
-$readme = [IO.File]::ReadAllText("$root/README.md")
-$split = $readme.IndexOf('## 从源码构建', [StringComparison]::Ordinal)
-if ($split -le 0 -or [IO.File]::ReadAllText("$bundle/使用说明.txt") -cne
-    ($readme.Substring(0, $split) + [Environment]::NewLine)) {
-    throw 'Usage instructions differ from README.md'
+if ($config.BuildHost) {
+    Add-BundleFile 'KeyWake.exe' "$release/KeyWake.exe"
+    & "$PSScriptRoot/verify-icon.ps1" -Program "$bundle/KeyWake.exe"
+    Add-BundleFile 'LICENSE' "$root/LICENSE"
+    Add-BundleFile '使用说明.txt'
+    $readme = [IO.File]::ReadAllText("$root/README.md")
+    $split = $readme.IndexOf('## 从源码构建', [StringComparison]::Ordinal)
+    if ($split -le 0 -or [IO.File]::ReadAllText("$bundle/使用说明.txt") -cne
+        ($readme.Substring(0, $split) + [Environment]::NewLine)) {
+        throw 'Usage instructions differ from README.md'
+    }
 }
-
 # Reconstruct the exact local index from the source and verified ZIP sizes/hashes.
 Add-BundleFile 'market/index.json'
 $index = [IO.File]::ReadAllText("$root/marketplaces/index.json") | ConvertFrom-Json -AsHashtable
@@ -204,13 +205,15 @@ foreach ($record in $reviewed) {
     $index.plugins += $record.Listing
 }
 if ($ReleaseBase -and $separate.Count -ne $archiveCount) { throw 'Unexpected standalone archives' }
-$pinned = $files['market/index.json'].Hash.ToLowerInvariant()
-$launcher = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes("$bundle/KeyWake.exe"))
-if (!$launcher.Contains($pinned)) {
-    throw 'The launcher does not embed the SHA256 fingerprint of this exact index'
-}
-if (!$launcher.Contains($panel.packages[0].executable_sha256.ToUpperInvariant())) {
-    throw 'The launcher does not embed the verified clipboard program fingerprint'
+if ($config.BuildHost) {
+    $pinned = $files['market/index.json'].Hash.ToLowerInvariant()
+    $launcher = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes("$bundle/KeyWake.exe"))
+    if (!$launcher.Contains($pinned)) {
+        throw 'The launcher does not embed the SHA256 fingerprint of this exact index'
+    }
+    if (!$launcher.Contains($panel.packages[0].executable_sha256.ToUpperInvariant())) {
+        throw 'The launcher does not embed the verified clipboard program fingerprint'
+    }
 }
 $shipped = [IO.File]::ReadAllText("$bundle/market/index.json") | ConvertFrom-Json -AsHashtable
 if (($shipped | ConvertTo-Json -Compress -Depth 12) -cne ($index | ConvertTo-Json -Compress -Depth 12)) {
@@ -220,6 +223,10 @@ foreach ($name in $actual) {
     if (-not $files.ContainsKey($name)) { throw "Unexpected file in bundle: $name" }
 }
 if ($actual.Count -ne $files.Count) { throw 'Missing files in bundle' }
+if (!$config.BuildHost) {
+    Write-Output "OK  $archiveCount verified plugin ZIPs, $($config.Reuse.Count) reused entries, $Target index only (host unchanged)"
+    return
+}
 Assert-Archive $outer $files
 Write-Output "OK  $($files.Count) files, 0 preinstalled plugins, $archiveCount verified plugin ZIPs, $($config.Reuse.Count) reused entries, $Target launcher"
 Write-Output "$([IO.Path]::GetFileName($outer))  $((Get-Item -LiteralPath $outer).Length) bytes  SHA256 $((Get-FileHash -LiteralPath $outer -Algorithm SHA256).Hash)"

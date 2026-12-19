@@ -68,9 +68,10 @@ def verify_plugin(path, item, target):
             require(z.read(resource) == (inc.ROOT / "plugins" / name / resource).read_bytes(), path)
 
 
-def aggregate(source, output):
+def aggregate(source, output, tag=None):
     version = tomllib.loads((inc.ROOT / "launcher/Cargo.toml").read_text("utf-8"))["package"]["version"]
-    prefix = inc.RELEASE + f"v{version}/"
+    tag = inc.release_tag(version, tag)
+    prefix = inc.RELEASE + tag + "/"
     catalog = inc.load(inc.ROOT / "marketplaces/index.json")
     entries = {p["id"]: p for p in catalog["plugins"]}
     merged = copy.deepcopy(catalog)
@@ -83,8 +84,9 @@ def aggregate(source, output):
     require({p.name for p in source.iterdir()} == set(inc.TARGETS), source)
     for target in inc.TARGETS:
         folder = source / target
-        files = verify_host(folder, target, version)
         plan = inc.load(folder / "plan.json")
+        require(type(plan["build_host"]) is bool and inc.valid_hash(plan["host_input"]), target)
+        files = verify_host(folder, target, version) if plan["build_host"] else []
         index = inc.load(folder / "index.json")
         ids = MAC_IDS if target.endswith("-apple-darwin") else set(entries)
         require(plan["version"] == index["version"] == 1 and plan["target"] == target
@@ -92,7 +94,7 @@ def aggregate(source, output):
                 and all(map(inc.valid_hash, plan["inputs"].values())), target)
         require(index["name"] == catalog["name"] and len(index["plugins"]) == len(ids)
                 and {p["id"] for p in index["plugins"]} == ids, target)
-        record = dict(inputs=plan["inputs"], plugins=index["plugins"])
+        record = dict(host_input=plan["host_input"], inputs=plan["inputs"], plugins=index["plugins"])
         baseline["targets"][target] = record
         for item in index["plugins"]:
             name = item["id"]
@@ -127,12 +129,13 @@ def aggregate(source, output):
             if path.name != "SHA256SUMS.txt":
                 with path.open("rb") as f:
                     sums.write(f"{hashlib.file_digest(f, 'sha256').hexdigest()}  {path.name}\n")
-    print(f"v{version}: {len(assets)} assets, {len(baseline['targets'])} targets")
+    print(f"{tag}: {len(assets)} assets, {len(baseline['targets'])} targets")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--tag")
     args = parser.parse_args()
-    aggregate(args.source, args.output)
+    aggregate(args.source, args.output, args.tag)

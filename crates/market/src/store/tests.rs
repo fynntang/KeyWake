@@ -102,6 +102,44 @@ fn reject_read(url: &str, _: usize) -> super::Result<Vec<u8>> {
 }
 
 #[test]
+fn explicit_official_update_is_session_only_and_does_not_install() {
+    let dir = fixture();
+    let old = load(&dir);
+    let mut snapshot: Value = serde_json::from_slice(BUILTIN).unwrap();
+    let t = platform();
+    let base = "https://github.com/fynntang/KeyWake/releases/download/v0.0.0-alpha.20270101000000";
+    let item = &mut snapshot["plugins"][0];
+    item["version"] = json!("0.2.0");
+    item["platforms"] = json!([t]);
+    item["packages"] = json!([package(
+        &t,
+        &format!("{base}/KeyWake-Plugin-scratchpad-{t}.zip"),
+        b"verified"
+    )]);
+    let update = |index: &Value| {
+        old.clone().apply_with(
+            Change::Update,
+            |_| {},
+            |url, _| {
+                assert_eq!(url, super::PUBLISHED);
+                Ok(serde_json::to_vec(index).unwrap())
+            },
+        )
+    };
+    let latest = update(&snapshot).unwrap();
+    assert_eq!(latest.listing(0, 0).unwrap().1.version, "0.2.0");
+    assert_eq!(fs::read_dir(dir.path().join("plugins")).unwrap().count(), 0);
+    assert!(
+        old.clone()
+            .apply_with(Change::Update, |_| {}, |_, _| Err("market_network"))
+            .is_err()
+    );
+    assert_ne!(load(&dir).listing(0, 0).unwrap().1.version, "0.2.0");
+    snapshot["plugins"][0]["packages"][0]["url"] = json!(REMOTE);
+    assert_eq!(update(&snapshot).unwrap_err(), "market_address");
+}
+
+#[test]
 fn official_https_packages_need_an_explicit_install_and_fail_cleanly() {
     let dir = fixture();
     let mut index: Value =

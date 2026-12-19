@@ -57,11 +57,16 @@ if ($LASTEXITCODE) { throw 'WiX linker failed' }
 if ($LASTEXITCODE) { throw 'MSI extraction failed' }
 [xml]$review = Get-Content "$work/review.wxs" -Raw
 $product = $review.Wix.Product
-if ($product.Package.Platform -ne $platform -or $product.Version -ne $msiVersion -or
+# WiX 3 dark omits Package/@Platform for Arm64. Read the MSI Template (PID_TEMPLATE) directly.
+$installer = New-Object -ComObject WindowsInstaller.Installer
+$summary = $installer.SummaryInformation("$work/setup.msi", 0)
+$template = $summary.Property(7)
+if ($template -ine "$platform;2052") { throw "Expected MSI template $platform;2052, got '$template'" }
+if ($product.Version -ne $msiVersion -or
     $product.UpgradeCode -ne "{$upgrade}" -or $product.Package.InstallPrivileges -ne 'limited' -or
     $product.SelectSingleNode('.//*[local-name()="Property" and @Id="ALLUSERS"]') -or
     !$product.SelectSingleNode('.//*[local-name()="Shortcut" and @Directory="ProgramMenuFolder" and @Target="[#LauncherExe]"]')) {
-    throw 'Unexpected MSI platform, version, upgrade policy, install scope or shortcut'
+    throw 'Unexpected MSI version, upgrade policy, install scope or shortcut'
 }
 $files = $product.SelectNodes('.//*[local-name()="File"]')
 if ($files.Count -ne 10 -or (Get-ChildItem $Bundle -File -Recurse -Force).Count -ne $files.Count) {

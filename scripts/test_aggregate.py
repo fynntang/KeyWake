@@ -12,7 +12,7 @@ import aggregate as agg
 import increment as inc
 
 
-def fixture(folder, target, version):
+def fixture(folder, target, version, build_host=True):
     folder.mkdir()
     win = target.endswith("-pc-windows-msvc")
     arm = target.startswith("aarch64-")
@@ -21,7 +21,7 @@ def fixture(folder, target, version):
     index = inc.load(inc.ROOT / "marketplaces/index.json")
     if not win:
         index["plugins"] = [p for p in index["plugins"] if p["id"] in agg.MAC_IDS]
-    plan = dict(version=1, target=target, inputs={}, reuse={}, bundled_bytes={})
+    plan = dict(host_input="b"*64, build_host=build_host, version=1, target=target, inputs={}, reuse={}, bundled_bytes={})
     for item in index["plugins"]:
         name = item["id"]
         plan["inputs"][name] = "f"*64
@@ -35,7 +35,7 @@ def fixture(folder, target, version):
                 z.write(root / resource, resource)
             size = sum(i.file_size for i in z.infolist())
         pkg = dict(target=target, bytes=archive.stat().st_size, sha256=inc.digest(archive.read_bytes()),
-                   url=inc.RELEASE + f"v{version}/{archive.name}", executable_sha256=inc.digest(native),
+                   url=inc.RELEASE + f"{inc.release_tag(version)}/{archive.name}", executable_sha256=inc.digest(native),
                    manifest_sha256=inc.digest((root / "plugin.json").read_bytes()))
         if name == "todo" and target == "x86_64-pc-windows-msvc":
             pkg["url"] = inc.RELEASE + f"v0.0.1/{archive.name}"
@@ -46,6 +46,8 @@ def fixture(folder, target, version):
     data = json.dumps(index).encode()
     (folder / "index.json").write_bytes(data)
     (folder / "plan.json").write_text(json.dumps(plan))
+    if not build_host:
+        return
     with zipfile.ZipFile(folder / f"KeyWake-Portable-{target}.zip", "x") as z:
         z.writestr(("" if win else "KeyWake.app/Contents/Resources/") + "market/index.json", data)
         z.writestr("KeyWake.exe" if win else "KeyWake.app/Contents/MacOS/KeyWake",
@@ -58,6 +60,20 @@ def fixture(folder, target, version):
 
 
 class Aggregate(unittest.TestCase):
+    def test_plugin_only(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp, patch.dict("os.environ", KEYWAKE_RELEASE_TAG="v0.0.0-alpha.20261220012345"):
+            source = Path(tmp) / "downloads"
+            source.mkdir()
+            for target in inc.TARGETS:
+                fixture(source / target, target, "0.0.0-alpha.20261219153212", False)
+            publish = Path(tmp) / "publish"
+            agg.aggregate(source, publish)
+            self.assertFalse(list(publish.glob("KeyWake-Setup-*")))
+            self.assertFalse(list(publish.glob("KeyWake-Portable-*")))
+            for record in inc.load(publish / "baseline.json")["targets"].values():
+                self.assertEqual(record["host_input"], "b"*64)
+
     def test_matrix(self):
         version = tomllib.loads((inc.ROOT / "launcher/Cargo.toml").read_text("utf-8"))["package"]["version"]
         with tempfile.TemporaryDirectory() as tmp:

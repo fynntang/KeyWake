@@ -69,9 +69,6 @@ try {
     $market = Join-Path $bundle 'market'
     New-Item -ItemType Directory -Path $market -Force | Out-Null
     New-Item -ItemType Directory -Path "$market/assets" -Force | Out-Null
-    Copy-Item -LiteralPath 'LICENSE' -Destination $bundle
-    $instructions = (Get-Content -LiteralPath 'README.md' -Raw -Encoding UTF8).Split('## 从源码构建')[0]
-    Set-Content -LiteralPath (Join-Path $bundle '使用说明.txt') -Value $instructions -Encoding UTF8
     New-Item -ItemType Directory -Path $packages | Out-Null
     $digests = @()
     foreach ($item in $index.plugins) {
@@ -138,6 +135,10 @@ try {
     }
     $index | ConvertTo-Json -Depth 12 | Set-Content -LiteralPath "$market/index.json" -Encoding utf8NoBOM
     if ($index.plugins.Count -gt 256 -or (Get-Item "$market/index.json").Length -gt 512KB) { throw 'Index exceeds runtime limits' }
+    if (!$config.BuildHost) { return }
+    Copy-Item -LiteralPath 'LICENSE' -Destination $bundle
+    $instructions = (Get-Content -LiteralPath 'README.md' -Raw -Encoding UTF8).Split('## 从源码构建')[0]
+    Set-Content -LiteralPath (Join-Path $bundle '使用说明.txt') -Value $instructions -Encoding UTF8
     $env:KEYWAKE_INDEX_SHA = (Get-FileHash -LiteralPath "$market/index.json" -Algorithm SHA256).Hash.ToLowerInvariant()
     $env:KEYWAKE_SYSTEM_SHA = $digests -join ','
     $panel = $index.plugins | Where-Object { $_.id -ceq 'clipboard' -and $_.owner -ceq 'fynntang' -and $_.repo -ceq 'keywake' }

@@ -11,6 +11,7 @@ pub(super) struct Controller {
     pub(super) removing: Option<String>,
     pub(super) progress: Option<&'static str>,
     pub(super) result: Option<Result<&'static str, &'static str>>,
+    pub(super) updated: bool,
 }
 
 impl Controller {
@@ -42,10 +43,11 @@ impl Launcher {
         if self.market.progress.is_some() {
             return;
         }
+        let updating = matches!(&change, Change::Update);
         let mut installing = None;
         let message = match &change {
             Change::Add(_) | Change::Enable(..) | Change::Remove(_) => return,
-            Change::Refresh(_) => "market_refreshed",
+            Change::Refresh(_) | Change::Update => "market_refreshed",
             Change::Install(i, j) => {
                 let Some((_, item)) = current.listing(*i, *j) else {
                     return;
@@ -91,6 +93,10 @@ impl Launcher {
                 app.market.progress = None;
                 app.market.result = Some(result.map(|next| {
                     app.market.publish(next);
+                    if updating {
+                        app.market.updated = true;
+                        app.management_action(management::Action::Rescan, cx);
+                    }
                     if let Some(id) = installing {
                         // A previous installation with the same ID may have had
                         // permission to receive queries. A new binary never inherits it.

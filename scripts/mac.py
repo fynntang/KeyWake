@@ -38,7 +38,7 @@ def sign(path):
     run("codesign", "--verify", "--strict", path)
 
 
-def pack_plugin(source, binary, archive, target, version):
+def pack_plugin(source, binary, archive, target, tag):
     files = {source.name: binary}
     for name in ("plugin.json", "assets/icon.png", "locales/zh.json", "locales/en.json"):
         files[name] = source / name
@@ -52,7 +52,7 @@ def pack_plugin(source, binary, archive, target, version):
         check(z.getinfo(source.name).external_attr >> 16 & 0o111, "missing executable mode")
         for name, path in files.items():
             check(z.read(name) == path.read_bytes(), f"ZIP mismatch: {name}")
-    return dict(target=target, url=f"{inc.RELEASE}v{version}/{archive.name}",
+    return dict(target=target, url=f"{inc.RELEASE}{tag}/{archive.name}",
                 bytes=archive.stat().st_size, sha256=inc.digest(archive.read_bytes()),
                 executable_sha256=inc.digest(binary.read_bytes()),
                 manifest_sha256=inc.digest(files["plugin.json"].read_bytes())), size
@@ -65,8 +65,10 @@ def build(args, tmp):
     check(re.fullmatch(r"0\.0\.0-alpha\.[0-9]{14}", version), "invalid version")
     check(tomllib.loads(Path("launcher/Cargo.toml").read_text())["package"]["version"] == version,
           "launcher version mismatch")
+    tag = inc.release_tag(version, args.tag)
     plan = inc.load(args.plan)
     check(plan["target"] == target and plan["version"] == 1 and set(plan["inputs"]) == IDS
+          and type(plan["build_host"]) is bool and inc.valid_hash(plan["host_input"])
           and set(plan["reuse"]) <= IDS, "wrong increment plan")
     check(not out.exists() or not any(out.iterdir()), "use an empty output directory")
     out.mkdir(parents=True, exist_ok=True)
@@ -119,13 +121,15 @@ def build(args, tmp):
             native(binary, arch)
             sign(binary)
             archive = out / f"KeyWake-Plugin-{name}-{target}.zip"
-            pkg, size = pack_plugin(folder, binary, archive, target, version)
+            pkg, size = pack_plugin(folder, binary, archive, target, tag)
             item.update(packages=[pkg], bundled_bytes=size)
 
     data = json.dumps(index, ensure_ascii=False, indent=2).encode()
     check(len(data) <= 512 << 10, "oversized index")
     (market / "index.json").write_bytes(data)
     (out / "index.json").write_bytes(data)
+    if not plan["build_host"]:
+        return
     os.environ["KEYWAKE_INDEX_SHA"] = inc.digest(data)
     os.environ.pop("KEYWAKE_PANEL_SHA", None)
     run(*cargo, "-p", "keywake")
@@ -169,6 +173,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--target", choices=["x86_64-apple-darwin", "aarch64-apple-darwin"], required=True)
     parser.add_argument("--version", required=True)
+    parser.add_argument("--tag")
     parser.add_argument("--plan", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     options = parser.parse_args()

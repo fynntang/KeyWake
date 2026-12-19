@@ -18,7 +18,7 @@ class Increment(unittest.TestCase):
         self.meta = {"packages": [], "resolve": {"nodes": []}}
         plugins = []
         lock = ""
-        for name in ["todo", "markdown", "sdk", "host"]:
+        for name in ["todo", "markdown", "sdk", "launcher"]:
             folder = self.root / ("plugins/" + name if name in ("todo", "markdown") else name)
             folder.mkdir(parents=True)
             lock += f'[[package]]\nname="{name}"\nversion="1"\n'
@@ -40,20 +40,28 @@ class Increment(unittest.TestCase):
         self.base = {}
         initial = self.run_plan()
         self.assertFalse(initial["reuse"])
-        self.old = dict(inputs=initial["inputs"], plugins=plugins)
+        self.assertTrue(initial["build_host"])
+        self.old = dict(host_input=initial["host_input"], inputs=initial["inputs"], plugins=plugins)
         self.base = dict(version=1, targets={TARGET: self.old})
 
     def run_plan(self, target=TARGET):
         return inc.plan(self.root, target, self.meta, self.base)
 
     def test_dependency_closure(self):
-        (self.root / "host/main.rs").write_text("new")
+        (self.root / "launcher/main.rs").write_text("new")
         lock = self.root / "Cargo.lock"
-        lock.write_text(lock.read_text().replace('name="host"\nversion="1"', 'name="host"\nversion="2"'))
+        lock.write_text(lock.read_text().replace('name="launcher"\nversion="1"', 'name="launcher"\nversion="2"'))
+        self.meta["packages"][-1]["version"] = "2"
+        self.assertTrue(self.run_plan()["build_host"])
         self.assertEqual(len(self.run_plan()["reuse"]), 2)
+
+    def test_plugin_only(self):
+        self.assertFalse(self.run_plan()["build_host"])
         (self.root / "plugins/todo/icon.png").write_bytes(b"new")
         self.assertEqual(list(self.run_plan()["reuse"]), ["markdown"])
+        self.assertFalse(self.run_plan()["build_host"])
         (self.root / "sdk/lib.rs").write_text("new")
+        self.assertTrue(self.run_plan()["build_host"])
         self.assertFalse(self.run_plan()["reuse"])
 
     def test_new_target(self):

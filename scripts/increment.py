@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import os
 import re
 import subprocess
 import tomllib
@@ -14,6 +15,13 @@ TARGETS = ("x86_64-pc-windows-msvc", "aarch64-pc-windows-msvc",
 FORMAT = "1:release:exe,plugin.json,assets/icon.png,locales/{zh,en}.json"
 RELEASE = "https://github.com/fynntang/KeyWake/releases/download/"
 HASHES = {"sha256", "executable_sha256", "manifest_sha256"}
+
+
+def release_tag(version, tag=None):
+    value = tag if tag is not None else os.environ.get("KEYWAKE_RELEASE_TAG", "v" + version)
+    if not re.fullmatch(r"v0\.0\.0-alpha\.[0-9]{14}", value):
+        raise ValueError("invalid release tag")
+    return value
 
 
 def digest(data):
@@ -36,7 +44,7 @@ def dependency_inputs(root, target, metadata):
     packages = {p["id"]: p for p in metadata["packages"]}
     nodes = {n["id"]: n for n in metadata["resolve"]["nodes"]}
     workspace = tomllib.loads((root / "Cargo.toml").read_text("utf-8"))
-    common = [FORMAT, target, workspace.get("profile"), workspace["workspace"].get("resolver")]
+    common = [target, workspace.get("profile"), workspace["workspace"].get("resolver")]
     for name in [".cargo/config.toml", ".cargo/config", "rust-toolchain.toml", "rust-toolchain"]:
         if (root / name).is_file():
             common.append((name, digest((root / name).read_bytes())))
@@ -66,7 +74,7 @@ def dependency_inputs(root, target, metadata):
         pending = [p["id"] for p in packages.values() if not p["source"]
                    and Path(p["manifest_path"]).resolve().parent == folder]
         if len(pending) != 1:
-            raise ValueError(f"missing plugin crate {folder}")
+            raise ValueError(f"missing local crate {folder}")
         records = {}
         while pending:
             pid = pending.pop()
@@ -113,6 +121,19 @@ def plan(root, target, metadata, baseline):
     closure = dependency_inputs(root, target, metadata)
     output = {"version": 1, "target": target, "inputs": {}, "reuse": {}, "bundled_bytes": {}}
     previous = baseline.get("targets", {}).get(target) if baseline.get("version") == 1 else None
+    # The scaffold embeds SDK and hello sources outside the launcher's normal Cargo graph.
+    host = ["host-format-1", closure(root / "launcher"), closure(root / "sdk")]
+    extra = ["LICENSE", "examples/hello/**/*"]
+    if target.endswith("-pc-windows-msvc"):
+        extra += ["scripts/installer/**/*", "scripts/windows-dist.ps1"]
+        if (root / "README.md").is_file():
+            host.append((root / "README.md").read_text("utf-8").split("## 从源码构建")[0])
+    for pattern in extra:
+        for path in sorted(root.glob(pattern)):
+            if path.is_file() and "target" not in path.relative_to(root).parts:
+                host.append((path.relative_to(root).as_posix(), digest(path.read_bytes())))
+    output["host_input"] = digest(json.dumps(host).encode())
+    output["build_host"] = not previous or previous.get("host_input") != output["host_input"]
     for item in load(root / "marketplaces/index.json")["plugins"]:
         plugin = item["id"]
         if (item["owner"], item["repo"]) != ("fynntang", "keywake") or not re.fullmatch("[a-z0-9-]+", plugin):
@@ -124,7 +145,7 @@ def plan(root, target, metadata, baseline):
         manifest = load(path)
         if manifest["id"] != plugin or manifest["version"] != item["version"] or plugin in output["inputs"]:
             raise ValueError(f"invalid official entry {plugin}")
-        signature = closure(folder)
+        signature = digest((FORMAT + closure(folder)).encode())
         output["inputs"][plugin] = signature
         if previous:
             result = reuse_entry(previous, item, target, signature, digest(path.read_bytes()))

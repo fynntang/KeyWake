@@ -233,7 +233,7 @@ impl Launcher {
         if let Some(tray) = &mut self.tray {
             tray.relabel(["app", "open", "settings", "exit"].map(|key| self.lang.text(key)));
         }
-        (self.plugins, self.errors) = scan(&self.root, self.lang);
+        self.scan_plugins();
         self.refresh_grants();
         let sync = Command::Configure {
             theme: self.general.theme,

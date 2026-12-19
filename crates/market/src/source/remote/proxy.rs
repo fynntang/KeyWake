@@ -17,6 +17,9 @@ pub(super) fn local_hop(uri: &Uri, config: &Config, addr: std::net::SocketAddr) 
 }
 
 fn official(url: &Url) -> bool {
+    if url.as_str() == crate::store::PUBLISHED {
+        return true;
+    }
     url.scheme() == "https"
         && url.host_str() == Some("github.com")
         && url.port().is_none()
@@ -138,6 +141,7 @@ impl Connector for Tunnel {
                     "github.com"
                         | "release-assets.githubusercontent.com"
                         | "objects.githubusercontent.com"
+                        | "raw.githubusercontent.com"
                 )
             )
             || d.uri.port_u16().is_some_and(|p| p != 443)
