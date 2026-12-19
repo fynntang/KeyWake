@@ -1,0 +1,45 @@
+[package]
+name = "keywake"
+version = "0.0.0-alpha.20261219132301"
+edition = "2024"
+license = "Apache-2.0"
+
+[[bin]]
+name = "KeyWake"
+path = "src/main.rs"
+
+[build-dependencies]
+embed-resource = "3.0.12"
+
+[features]
+window-tests = ["gpui-kit/test-support","keywake-platform/window-tests","keywake-apps/window-tests"]
+
+[dependencies]
+keywake-identity.workspace = true
+keywake-options.workspace = true
+sha2 = "0.11"
+url = "2.5"
+keywake-apps = {path="../crates/apps"}
+keywake-local = {path="../crates/local"}
+serde_json.workspace = true
+async-channel.workspace = true
+keywake-i18n.workspace = true
+keywake-platform.workspace = true
+keywake-protocol.workspace = true
+keywake-runtime.workspace = true
+keywake-catalog.workspace = true
+keywake-market = { path = "../crates/market" }
+keywake-locations = { path = "../crates/locations" }
+keywake-location-platform = { path = "../crates/location-platform" }
+keywake-scaffold = { path = "../crates/scaffold" }
+keywake-ui.workspace = true
+gpui-kit.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { workspace = true, features = ["Win32_UI_Shell"] }
+
+[target.'cfg(windows)'.dev-dependencies]
+zip = {version = "=9.8.2", default-features = false, features = ["deflate-flate2-zlib-rs"]}
+serde_json.workspace = true
+png = "0.18"
+windows-sys = { workspace = true, features = ["Win32_Graphics_Dwm","Win32_UI_HiDpi","Win32_System_StationsAndDesktops"] }

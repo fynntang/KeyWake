@@ -1,0 +1,16 @@
+[package]
+name = "keywake-catalog"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+
+[dependencies]
+keywake-i18n.workspace = true
+keywake-protocol.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+url = "2.5"
+getrandom = "0.4"
+hmac = "0.13"
+sha2 = "0.11"
+tempfile = "3.27"

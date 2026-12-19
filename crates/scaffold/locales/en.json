@@ -1,0 +1,8 @@
+{
+  "help": "KeyWake plugin tools\n\n  KeyWake.exe plugin new <id>\n  KeyWake.exe --help\n\nGenerate a standalone Rust project in the current directory, including SDK source and English and Chinese locales.\nExample  KeyWake.exe plugin new my-tool",
+  "usage": "Invalid command or arguments.",
+  "created": "Created plugin project at {path}\nEnter {id} and run cargo build --release --target-dir target.\nFollow the project README.md to install the runtime files under plugins/local/{id}/{id}/ in the KeyWake folder.",
+  "invalid_id": "Start the plugin ID with a lowercase ASCII letter. Use up to 64 lowercase letters, digits, underscores or hyphens. Avoid Windows reserved names.",
+  "occupied": "The destination is unavailable or non-empty. Choose a different ID or parent directory. Existing files are unchanged.",
+  "write_error": "Could not create the project. Check the destination and write permissions."
+}

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <title>KeyWake</title>
+  <defs>
+    <linearGradient id="rim" x2="0" y2="1">
+      <stop stop-color="#30cfb0"/><stop offset=".74" stop-color="#006759"/><stop offset="1" stop-color="#00463e"/>
+    </linearGradient>
+    <linearGradient id="face" x1=".05" y1="0" x2=".85" y2="1">
+      <stop stop-color="#13b999"/><stop offset=".52" stop-color="#008678"/><stop offset="1" stop-color="#00565b"/>
+    </linearGradient>
+    <linearGradient id="ink" x2=".3" y2="1">
+      <stop stop-color="white"/><stop offset="1" stop-color="#dbfff5"/>
+    </linearGradient>
+  </defs>
+  <!-- Key base and slightly raised face. The outer pixels remain transparent. -->
+  <rect x="5" y="5" width="246" height="246" rx="61" fill="url(#rim)"/>
+  <rect x="7" y="8" width="242" height="228" rx="59" fill="url(#face)"/>
+  <!-- The forward stroke and arrowhead share one outline. -->
+  <path id="mark" fill="url(#ink)" d="M60 56Q60 52 64 52H91Q95 52 95 56V117L146 66L119 50H194Q198 50 198 54V118L171 91L139 123L203 194H158L114 148L95 167V190Q95 194 91 194H64Q60 194 60 190Z"/>
+</svg>

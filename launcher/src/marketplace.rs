@@ -1,0 +1,114 @@
+//! The launcher owns the current catalog and in-flight work. Closing Settings
+//! during a download must not skip discovery when installation completes.
+use super::*;
+use keywake_market::{Change, Market};
+use std::{path::Path, sync::Arc};
+
+#[derive(Default)]
+pub(super) struct Controller {
+    pub(super) icons: std::collections::HashMap<(usize, usize), String>,
+    pub(super) catalog: Option<Arc<Market>>,
+    pub(super) removing: Option<String>,
+    pub(super) progress: Option<&'static str>,
+    pub(super) result: Option<Result<&'static str, &'static str>>,
+}
+
+impl Controller {
+    pub(super) fn ensure_loaded(&mut self, root: &Path, data: &Path) {
+        if self.catalog.is_none() {
+            self.publish(Market::load(root, data))
+        }
+    }
+    fn publish(&mut self, next: Market) {
+        self.icons.clear();
+        for (i, source) in next.sources().iter().enumerate() {
+            if let Some(index) = &source.index {
+                for (j, item) in index.plugins.iter().enumerate() {
+                    if let Some(bytes) = &item.preview_png {
+                        self.icons.insert((i, j), ui::preview_icon(bytes));
+                    }
+                }
+            }
+        }
+        self.catalog = Some(Arc::new(next));
+    }
+}
+
+impl Launcher {
+    pub(super) fn market_change(&mut self, change: Change, cx: &mut Context<Self>) {
+        let Some(current) = self.market.catalog.clone() else {
+            return;
+        };
+        if self.market.progress.is_some() {
+            return;
+        }
+        let mut installing = None;
+        let message = match &change {
+            Change::Add(_) | Change::Enable(..) | Change::Remove(_) => return,
+            Change::Refresh(_) => "market_refreshed",
+            Change::Install(i, j) => {
+                let Some((_, item)) = current.listing(*i, *j) else {
+                    return;
+                };
+                if self.plugins.iter().any(|p| p.id == item.identity)
+                    || self
+                        .background
+                        .iter()
+                        .chain(&self.detached)
+                        .chain(&self.active)
+                        .any(|s| s.plugin.id == item.identity)
+                {
+                    self.market.result = Some(Err("market_conflict"));
+                    cx.notify();
+                    return;
+                }
+                installing = Some(item.identity.clone());
+                "market_installed"
+            }
+        };
+        self.market.result = None;
+        self.market.progress = Some(if installing.is_some() {
+            "market_downloading"
+        } else {
+            "market_reading"
+        });
+        cx.notify();
+        cx.spawn(async move |view, cx| {
+            let (tx, rx) = async_channel::unbounded();
+            let task = cx.background_executor().spawn(async move {
+                current.as_ref().clone().apply(change, |stage| {
+                    let _ = tx.try_send(stage);
+                })
+            });
+            while let Ok(stage) = rx.recv().await {
+                let _ = view.update(cx, |app, cx| {
+                    app.market.progress = Some(stage);
+                    cx.notify();
+                });
+            }
+            let result = task.await;
+            let _ = view.update(cx, |app, cx| {
+                app.market.progress = None;
+                app.market.result = Some(result.map(|next| {
+                    app.market.publish(next);
+                    if let Some(id) = installing {
+                        // A previous installation with the same ID may have had
+                        // permission to receive queries. A new binary never inherits it.
+                        let mut policy = app.preferences.get(&id);
+                        if policy.preview {
+                            policy.preview = false;
+                            app.update_policy(&id, policy, cx);
+                        }
+                        app.management_action(management::Action::Rescan, cx);
+                        if id == keywake_catalog::CLIPBOARD {
+                            app.request_panel(false, cx);
+                        }
+                    }
+                    message
+                }));
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+}

@@ -1,0 +1,26 @@
+{
+  "protocol": 1,
+  "id": "permission",
+  "languages": ["zh", "en"],
+  "icon": "hand",
+  "name": {"zh": "权限示例", "en": "Permission demo"},
+  "description": {"zh": "在本地计数器上显示可选标注。", "en": "Show an optional note on a local counter."},
+  "keywords": {"zh": ["计数", "标注"], "en": ["counter", "note"]},
+  "commands": {"zh": ["权限示例"], "en": ["Permission demo"]},
+  "executable": "permission",
+  "system": false,
+  "version": "0.1.0",
+  "author": "KeyWake",
+  "feedback": {"page": "https://github.com/fynntang/KeyWake/issues"},
+  "permissions": [
+    {
+      "id": "demo.annotate",
+      "scope": "local",
+      "trigger": "use",
+      "purpose": {
+        "zh": "在本地计数器旁显示示例标注，不读取任何个人内容。",
+        "en": "Show a note beside the local counter. No personal content is read."
+      }
+    }
+  ]
+}

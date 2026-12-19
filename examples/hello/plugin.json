@@ -1,0 +1,53 @@
+{
+  "protocol": 1,
+  "id": "hello",
+  "languages": [
+    "zh",
+    "en"
+  ],
+  "icon": "assets/icon.png",
+  "commands": {
+    "zh": [
+      "你好轻唤",
+      "点击计数"
+    ],
+    "en": [
+      "Hello KeyWake",
+      "click counter"
+    ]
+  },
+  "name": {
+    "zh": "你好轻唤",
+    "en": "Hello KeyWake"
+  },
+  "description": {
+    "zh": "点击计数示例",
+    "en": "Click counter example"
+  },
+  "keywords": {
+    "zh": [
+      "计数",
+      "示例"
+    ],
+    "en": [
+      "counter",
+      "example"
+    ]
+  },
+  "executable": "hello",
+  "system": false,
+  "version": "0.1.0",
+  "author": "KeyWake",
+  "feedback": {
+    "page": "https://github.com/fynntang/KeyWake/issues"
+  },
+  "releases": [
+    {
+      "version": "0.1.0",
+      "changes": {
+        "zh": "显示点击次数，可重置计数。",
+        "en": "Count clicks and reset the counter."
+      }
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "protocol": 1,
+  "id": "todo",
+  "window": {
+    "mode": "attachable",
+    "attached": { "width": 960, "height": 640 },
+    "detached": { "width": 1120, "height": 740 }
+  },
+  "languages": [
+    "zh",
+    "en"
+  ],
+  "icon": "assets/icon.png",
+  "header_search": {
+    "zh": "搜索任务，回车快速添加",
+    "en": "Search tasks or press Enter to add"
+  },
+  "capabilities": [
+    "background", "session"
+  ],
+  "commands": {
+    "zh": [
+      "待办",
+      "待办清单",
+      "任务"
+    ],
+    "en": [
+      "todo",
+      "TodoList",
+      "tasks"
+    ]
+  },
+  "name": {
+    "zh": "待办",
+    "en": "TodoList"
+  },
+  "description": {
+    "zh": "按分组记录任务，在清单、看板和桌面便签间切换。",
+    "en": "Group tasks and switch between lists, boards and desktop notes."
+  },
+  "keywords": {
+    "zh": [
+      "清单",
+      "备忘",
+      "代办",
+      "任务列表",
+      "daiban"
+    ],
+    "en": [
+      "to-do",
+      "to do",
+      "checklist",
+      "list",
+      "reminders"
+    ]
+  },
+  "executable": "todo",
+  "system": true,
+  "version": "0.1.0",
+  "author": "KeyWake",
+  "feedback": {
+    "page": "https://github.com/fynntang/KeyWake/issues"
+  },
+  "releases": [
+    {
+      "version": "0.1.0",
+      "changes": {
+        "zh": "回车快速录入或分批添加，支持搜索、编辑备注、勾选完成和分组管理。看板与便签同步更新，另有专注计时和本地日、周、月汇总。",
+        "en": "Add tasks individually or in batches, search, edit notes, check off and group tasks. Boards and sticky notes share changes. Includes a focus timer and local daily, weekly and monthly reports."
+      }
+    }
+  ]
+}
