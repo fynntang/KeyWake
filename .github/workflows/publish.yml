@@ -1,0 +1,125 @@
+name: Publish verified KeyWake Alpha
+on:
+  push:
+    tags: ['v0.0.0-alpha.*']
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+permissions: {}
+env:
+  GH_REPO: fynntang/KeyWake
+  TAG: ${{ github.ref_name }}
+jobs:
+  validate:
+    if: github.repository == 'fynntang/KeyWake' && github.event.created && !github.event.deleted
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      id: ${{ steps.check.outputs.id }}
+      digest: ${{ steps.check.outputs.digest }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v0\.0\.0-alpha\.[0-9]{14}$ ]]
+          case "$(gh api "repos/$GH_REPO/collaborators/$GITHUB_ACTOR/permission" --jq .permission)" in
+            admin|maintain|write) ;; *) exit 1 ;;
+          esac
+          git clone --quiet --branch main "https://github.com/$GH_REPO.git" repo
+          git -C repo merge-base --is-ancestor "$GITHUB_SHA" origin/main
+          git -C repo checkout -q --detach "$GITHUB_SHA"
+          gh api "repos/$GH_REPO/actions/workflows/distribution.yml/runs?event=push&status=success&per_page=50" > runs.json
+          run=""
+          while read -r candidate sha; do
+            git -C repo merge-base --is-ancestor "$sha" "$GITHUB_SHA" || continue
+            git -C repo diff --quiet "$sha" "$GITHUB_SHA" -- . ':(exclude).github/workflows/publish.yml' || continue
+            run=$candidate
+            break
+          done < <(jq -r '.workflow_runs[] | select(.head_repository.full_name == "fynntang/KeyWake" and .path == ".github/workflows/distribution.yml" and (.head_branch | startswith("codex/alpha-"))) | [.id,.head_sha] | @tsv' runs.json)
+          test -n "$run" || { echo 'No matching verified push. Build the release branch first.'; exit 1; }
+          echo "Verified source run $run"
+          gh api "repos/$GH_REPO/actions/runs/$run/jobs" > jobs.json
+          jq -e '(.jobs|length)==5 and all(.jobs[]; .conclusion=="success") and any(.jobs[]; .name=="aggregate")' jobs.json
+          gh api "repos/$GH_REPO/actions/runs/$run/artifacts" > artifacts.json
+          read -r id digest < <(jq -r '[.artifacts[] | select(.name=="KeyWake-release" and .expired==false)] | select(length==1) | .[0] | [.id,.digest] | @tsv' artifacts.json)
+          [[ "$id" =~ ^[0-9]+$ && "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          gh api "repos/$GH_REPO/actions/artifacts/$id/zip" > bundle.zip
+          echo "${digest#sha256:}  bundle.zip" | sha256sum -c -
+          unzip -q bundle.zip -d dist
+          (cd dist && sha256sum --strict -c SHA256SUMS.txt)
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, re, tomllib, zipfile
+          root = pathlib.Path('dist')
+          tag = os.environ['TAG']
+          version = tomllib.loads(pathlib.Path('repo/launcher/Cargo.toml').read_text())['package']['version']
+          index = json.loads((root/'index.json').read_text())
+          base = json.loads((root/'baseline.json').read_text())
+          targets = {'x86_64-pc-windows-msvc','aarch64-pc-windows-msvc','x86_64-apple-darwin','aarch64-apple-darwin'}
+          assert set(base['targets']) == targets
+          listing = {p['id']:p for p in index['plugins']}
+          names = {p.name for p in root.iterdir()}
+          expected = {'index.json','baseline.json','SHA256SUMS.txt'}
+          for t in targets:
+              host = 'KeyWake-Portable-'+t+'.zip'
+              if host in names:
+                  assert tag == 'v'+version
+                  expected.update([host,'KeyWake-Setup-'+t+('.msi' if t.endswith('msvc') else '.pkg')])
+              for p in base['targets'][t]['plugins']:
+                  pkg, = p['packages']
+                  assert pkg['target']==t and pkg in listing[p['id']]['packages']
+                  filename = 'KeyWake-Plugin-'+p['id']+'-'+t+'.zip'
+                  prefix = 'https://github.com/fynntang/KeyWake/releases/download/'
+                  assert re.fullmatch(re.escape(prefix)+r'v0\.0\.0-alpha\.[0-9]{14}/'+re.escape(filename),pkg['url'])
+                  if pkg['url']==prefix+tag+'/'+filename:
+                      expected.add(filename)
+                      assert hashlib.sha256((root/filename).read_bytes()).hexdigest()==pkg['sha256']
+                      with zipfile.ZipFile(root/filename) as z:
+                          assert hashlib.sha256(z.read('plugin.json')).hexdigest()==pkg['manifest_sha256']
+                          assert hashlib.sha256(z.read(p['id']+('.exe' if t.endswith('msvc') else ''))).hexdigest()==pkg['executable_sha256']
+          assert expected==names and len(expected)>3
+          assert {s.split('  ')[1] for s in (root/'SHA256SUMS.txt').read_text().splitlines()} == names-{'SHA256SUMS.txt'}
+          PY
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+          echo "digest=${digest#sha256:}" >> "$GITHUB_OUTPUT"
+  publish:
+    needs: validate
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Publish approved artifacts once
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ID: ${{ needs.validate.outputs.id }}
+          DIGEST: ${{ needs.validate.outputs.digest }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GH_REPO/git/ref/tags/$TAG" --jq .object.sha)" = "$GITHUB_SHA"
+          existing=$(gh api --paginate "repos/$GH_REPO/releases?per_page=100" --jq '.[].tag_name')
+          if grep -Fxq "$TAG" <<<"$existing"; then echo 'Release already exists'; exit 1; fi
+          gh api "repos/$GH_REPO/actions/artifacts/$ID/zip" > bundle.zip
+          echo "$DIGEST  bundle.zip" | sha256sum -c -
+          unzip -q bundle.zip -d dist
+          (cd dist && sha256sum --strict -c SHA256SUMS.txt)
+          base="https://github.com/$GH_REPO/releases/download/$TAG"
+          if compgen -G "dist/KeyWake-Portable-*" >/dev/null; then
+            gh api "repos/$GH_REPO/contents/docs/release-template.md?ref=$GITHUB_SHA" --jq .content | base64 -d | sed "s|@BASE@|$base|g" > notes.md
+            sed -i '1c## 本次更新\n\n新增 Windows 和 macOS 安装版、便携版及独立插件发行。' notes.md
+          else
+            echo '## 本次插件更新' > notes.md
+            echo '在轻唤插件市场手动刷新官方目录，查看插件详情和版本记录。本次不更新启动器。' >> notes.md
+          fi
+          printf '\n\n[识别后续增量的 baseline.json](%s/baseline.json)\n' "$base" >> notes.md
+          gh release create "$TAG" --verify-tag --title "$TAG" --notes-file notes.md --prerelease --latest=false dist/*
+          gh api "repos/$GH_REPO/releases/tags/$TAG" > published.json
+          jq -e --arg tag "$TAG" '.prerelease and (.draft|not) and .name==$tag' published.json
+          jq -r '.assets[] | [(.digest|sub("^sha256:";"")),.name] | join("  ")' published.json | sort > remote.txt
+          (cd dist && sha256sum * | sort) > local.txt
+          diff local.txt remote.txt
