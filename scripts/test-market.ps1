@@ -136,8 +136,15 @@ if (-not $Hosted -and -not $Plugin) {
         $bundle = 'public-download'
         $version = (Get-Content "$root/launcher/Cargo.toml" | Select-String '^version = "([^"]+)"').Matches.Groups[1].Value
         $file = "$target/$bundle/market/index.json"
+        $release = 'https://github.com/fynntang/KeyWake/releases/download'
+        $url = (Get-Content $file -Raw | ConvertFrom-Json).plugins[0].packages[0].url
+        # The first public alpha used short asset names.
+        if ($url -ceq "$release/v0.0.0-alpha.20261219132301/scratchpad.zip") {
+            $version = '0.0.0-alpha.20261219132301'
+        } elseif ($url -cne "$release/v$version/KeyWake-Plugin-scratchpad-windows-x64.zip") {
+            throw 'Unexpected archive'
+        }
         if ((Get-FileHash $file).Hash -ne (Get-FileHash "$target/KeyWake-v$version/market/index.json").Hash) { throw 'Wrong public index' }
-        if ((Get-Content $file -Raw | ConvertFrom-Json).plugins[0].packages[0].url -cne "https://github.com/fynntang/KeyWake/releases/download/v$version/scratchpad.zip") { throw 'Unexpected archive' }
     }
     $pin = (Get-FileHash -LiteralPath "$target/$bundle/market/index.json").Hash.ToLowerInvariant()
     if (!$Published) { foreach ($id in 'scratchpad','todo','markdown','clipboard','polyglot','structured-data') {

@@ -55,11 +55,20 @@ fn main() {
         .with_assets(assets::Assets)
         .run(|cx| {
             ui::init(cx);
+            #[cfg(not(target_os = "macos"))]
             let root = std::env::current_exe()
                 .expect("current_exe")
                 .parent()
                 .unwrap()
                 .to_owned();
+            #[cfg(target_os = "macos")]
+            let root = {
+                let path = std::env::home_dir()
+                    .expect("macOS home directory")
+                    .join("Library/Application Support/KeyWake");
+                std::fs::create_dir_all(&path).expect("KeyWake Application Support");
+                path
+            };
             let general = keywake_catalog::General::load(&root);
             ui::configure_language(general.language);
             let lang = Lang::current();

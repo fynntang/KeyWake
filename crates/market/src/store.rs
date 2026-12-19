@@ -63,7 +63,16 @@ impl Market {
     }
 
     fn pinned(root: &Path, pin: &str) -> Self {
-        let local = root.join("market").join("index.json");
+        #[cfg(all(target_os = "macos", not(test)))]
+        let resources = std::env::current_exe()
+            .expect("current executable")
+            .parent()
+            .and_then(Path::parent)
+            .expect("KeyWake.app/Contents")
+            .join("Resources");
+        #[cfg(any(not(target_os = "macos"), test))]
+        let resources = root;
+        let local = resources.join("market").join("index.json");
         let location = local.to_string_lossy();
         // canonicalize() on Windows prepends a verbatim prefix to our own
         // absolute install path. Never normalize a user-entered device path.

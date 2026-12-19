@@ -128,7 +128,7 @@ fn official_https_packages_need_an_explicit_install_and_fail_cleanly() {
 }
 
 #[test]
-#[ignore = "requires the split Windows x64 build in KEYWAKE_RELEASE_TEST"]
+#[ignore = "requires the split Windows build for this CPU in KEYWAKE_RELEASE_TEST"]
 fn install_split_release_with_mock_downloads() {
     let bundle = std::env::var("KEYWAKE_RELEASE_TEST").unwrap();
     let root = Path::new(&bundle);
@@ -147,7 +147,12 @@ fn install_split_release_with_mock_downloads() {
     for (source, item) in hits {
         let entry = market.listing(source, item).unwrap().1;
         let target = dir.path().join("plugins").join(&entry.identity);
-        let file = format!("{}.zip", entry.id);
+        let arch = match platform().as_str() {
+            "windows-x86_64" => "x64",
+            "windows-aarch64" => "arm64",
+            other => panic!("not a supported Windows release: {other}"),
+        };
+        let file = format!("KeyWake-Plugin-{}-windows-{arch}.zip", entry.id);
         let calls = std::cell::Cell::new(0);
         market = market
             .apply_with(

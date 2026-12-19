@@ -1,6 +1,6 @@
-# KeyWake 轻唤 · 0.0.0-alpha.20261219132301（Windows x64 预发布）
+# KeyWake 轻唤 · 0.0.0-alpha.20261219153212（Alpha 候选）
 
-**首次使用**　将整个压缩包解压到可写目录，双击 KeyWake.exe。全新目录默认不安装任何插件。可以直接搜索本机应用、文件和系统位置。按回车或点击首页的“插件市场”，选择需要的插件，点“安装”并核对后确认。轻量发布包仅在确认安装后下载所选插件。本地验证包附带六款离线安装包。重启和刷新不会自动安装。
+**Windows 首次使用**　选择一种方式。安装版运行 KeyWake-Setup-windows-x64.msi，从开始菜单打开。便携版将 KeyWake-Portable-windows-x64.zip 完整解压到可写目录，双击 KeyWake.exe。ARM64 设备选择对应的 arm64 版本。请勿混用不同包中的程序和索引。全新目录默认不安装任何插件。可以直接搜索本机应用、文件和系统位置。按回车或点击首页的“插件市场”，选择需要的插件，点“安装”并核对后确认。轻量发布包仅在确认安装后下载所选插件。本地验证包附带六款离线安装包。重启和刷新不会自动安装。
 
 **剪贴板隐私提示**　未安装剪贴板时，轻唤不会请求剪贴板历史权限，也不会启动历史记录器。手动安装后，需明确允许并通过 Windows 身份验证才能开始记录。拒绝或关闭授权提示，记录保持关闭。可到设置 → 已安装插件 → 剪贴板授权或撤销。允许后官方剪贴板默认随轻唤在后台运行，只记录新复制的文本、图片和文件路径，历史使用当前 Windows 用户的 DPAPI 加密保存在本机，不复制文件本体。搜索“剪贴板”后点顶部的暂停或播放图标可暂停或恢复。旧版已暂停的选择会保留。处理密码等敏感内容前请暂停，系统排除标记无法涵盖所有敏感信息。关闭面板不会停止记录。
 
@@ -93,7 +93,7 @@ Windows Hello 用于授权和界面解锁。后台记录过程中插件可在内
 
 在“已安装插件”下选“计算稿纸”，可开启自动分离、退到后台时立即结束、跟随轻唤启动或推送计算结果。最后一项可在搜索框预览 12*3 的结果。四项默认关闭，不修改系统开机设置。
 
-升级前退出轻唤，关闭分离窗口，备份整个旧目录和自选数据目录。将以下新版文件合并到原位置，保留已有 plugins/ 目录、keywake-config.json、data/ 和自选数据目录。
+安装版升级请先退出轻唤，再运行新版安装包。卸载启动器保留个人数据与已安装插件。便携版升级前退出轻唤，关闭分离窗口，备份整个旧目录和自选数据目录。将以下新版文件合并到原位置，保留已有 plugins/ 目录、keywake-config.json、data/ 和自选数据目录。
 
 - 主程序 KeyWake.exe、使用说明.txt 和 LICENSE
 - 同一版本的 market/index.json、market/assets/ 预览图，仅本地验证包另含 market/packages/ 离线安装包
@@ -113,6 +113,8 @@ Windows Hello 用于授权和界面解锁。后台记录过程中插件可在内
 Windows 支持 C:/、~、%USERPROFILE%、%APPDATA%、%LOCALAPPDATA%、%ProgramData%、%SystemRoot%、%windir%、%TEMP%、%TMP%、%PATH% 和对应的 $env: 写法，可以继续输入子路径。例子有 %SystemRoot%\System32 和 $env:LOCALAPPDATA。macOS 和 Linux 支持 ~、$HOME、${HOME}、$TMPDIR、$PATH，另有 ~/Library 或 Linux 的 $XDG_CONFIG_HOME 等。输入时不会打开文件。无法确认是本地位置的路径不打开，可执行文件只提供定位。
 
 ## 从源码构建
+
+参见[四目标打包与增量发行](docs/distribution.md)。
 
 仓库的 [marketplaces/index.json](marketplaces/index.json) 维护官方条目，[marketplaces/reviewed](marketplaces/reviewed/) 维护第三方审核记录，插件实现及各自的清单位于 [plugins](plugins/)。下载归档随 GitHub 预发布单独提供。要申请上架，请阅读[添加插件](docs/submission.md)。
 

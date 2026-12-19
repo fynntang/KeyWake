@@ -21,7 +21,14 @@ jobs:
       TARGET: ${{ matrix.target }}
       TRIPLE: ${{ matrix.triple }}
     steps:
-      - uses: actions/checkout@v4
+      - name: Check out exact public commit
+        shell: bash
+        run: |
+          git clone --depth=1 --single-branch --branch "$GITHUB_REF_NAME" https://github.com/fynntang/KeyWake.git .
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Native toolchain
         shell: bash
         run: |
@@ -32,5 +39,29 @@ jobs:
         with:
           key: ${{ matrix.target }}
           cache-on-failure: true
-      - name: Check native sources
-        run: cargo check --release --locked -p keywake -p scratchpad -p markdown@0.1.0 -p todo -p structured-data
+      - name: Plan reviewed inputs
+        shell: bash
+        run: |
+          mkdir -p target
+          python -B scripts/test_increment.py
+          opts=()
+          if test -f marketplaces/baseline.json; then opts+=(--baseline marketplaces/baseline.json); fi
+          python -B scripts/increment.py --target "$TARGET" --output target/plan.json "${opts[@]}"
+      - name: Windows distribution
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/windows-dist.ps1 -Target $env:TARGET -Plan target/plan.json -Output target/dist
+      - name: Mac distribution
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          xcrun metal --version || xcodebuild -downloadComponent MetalToolchain
+          version=$(python -c 'import tomllib; print(tomllib.load(open("launcher/Cargo.toml","rb"))["package"]["version"])')
+          python -B scripts/mac.py --target "$TARGET" --version "$version" --plan target/plan.json --out target/dist
+      - shell: bash
+        run: cp target/plan.json target/dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}
+          path: target/dist/
+          if-no-files-found: error
