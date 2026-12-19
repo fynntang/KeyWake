@@ -105,7 +105,8 @@ mod tests {
             json!([]),
             json!(null),
             json!([crate::platform(), 5]),
-            json!("windows-x86_64"),
+            json!(crate::platform()),
+            json!(["windows-x86_64", "macos-aarch64", "linux-x86_64"]),
         ] {
             spec["platforms"] = list;
             fs::write(&manifest, spec.to_string()).unwrap();

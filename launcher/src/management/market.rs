@@ -180,6 +180,7 @@ impl Management {
         };
         let t = |key| text(app.lang, key);
         let hits = market.search(&self.browse.query.read(cx).value(), None);
+        let busy = app.market.progress.is_some() || self.browse.packing;
         let mut panel = div()
             .when(app.dev_enabled, |p| {
                 p.child(self.development_actions(app, cx))
@@ -200,7 +201,23 @@ impl Management {
             row()
                 .flex_wrap()
                 .mb(px(10.))
-                .child(muted().flex_1().min_w(px(170.)).child(t("market_snapshot")))
+                .child(
+                    muted()
+                        .flex_1()
+                        .min_w(px(150.))
+                        .child(t(if app.market.updated {
+                            "market_session"
+                        } else {
+                            "market_snapshot"
+                        })),
+                )
+                .child(
+                    action("refresh-official", t("market_refresh"), false, busy).when(!busy, |b| {
+                        b.tab_index(0)
+                            .focus_visible(|s| s.underline())
+                            .on_click(cx.listener(|this, _, _, cx| this.submit(Change::Update, cx)))
+                    }),
+                )
                 .child(
                     label_link("official-request", t("source_request")).on_click(|_, _, _cx| {
                         #[cfg(not(test))]
@@ -253,16 +270,7 @@ impl Management {
         } else {
             item.package().and_then(|pkg| pkg.bytes)
         };
-        let version = if let Some(p) = local.filter(|p| p.version != item.version) {
-            format!(
-                "v{}  ·  {} {}",
-                item.version,
-                t("local_version"),
-                version(app.lang, &p.version)
-            )
-        } else {
-            format!("v{}", item.version)
-        };
+        let different = local.filter(|p| p.version != item.version);
         let busy = app.market.progress.is_some();
         let button = if known {
             let id = item.identity.clone();
@@ -357,7 +365,7 @@ impl Management {
                                     .min_w_0()
                                     .max_w(relative(0.24))
                                     .truncate()
-                                    .child(version),
+                                    .child(format!("v{}", item.version)),
                             )
                             .child(
                                 muted()
@@ -374,7 +382,17 @@ impl Management {
                             .mt(px(2.))
                             .truncate()
                             .child(item.description.get(app.lang).to_owned()),
-                    ),
+                    )
+                    .when_some(different, |d, p| {
+                        d.child(muted().mt(px(2.)).text_color(rgb(0x087d70)).child(format!(
+                            "{} {} · {} v{} · {}",
+                            t("local_version"),
+                            version(app.lang, &p.version),
+                            t("market_version"),
+                            item.version,
+                            t("market_upgrade")
+                        )))
+                    }),
             )
             .child(button)
     }
@@ -388,15 +406,5 @@ fn listing_icon<'a>(app: &'a Launcher, i: usize, j: usize, item: &'a Listing) ->
 }
 
 fn current_target() -> String {
-    let id = keywake_market::platform();
-    match id.as_str() {
-        "windows-x86_64" => "Windows x64".into(),
-        "windows-x86" => "Windows x86 (32-bit)".into(),
-        "windows-aarch64" => "Windows ARM64".into(),
-        "macos-aarch64" => "macOS ARM64".into(),
-        "macos-x86_64" => "macOS x64".into(),
-        "linux-x86_64" => "Linux x64".into(),
-        "linux-aarch64" => "Linux ARM64".into(),
-        _ => id,
-    }
+    keywake_market::platform()
 }

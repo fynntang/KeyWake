@@ -37,7 +37,10 @@
       "icon": "assets/scratchpad.png",
       "homepage": "https://github.com/fynntang/KeyWake",
       "platforms": [
-        "windows-x86_64"
+        "x86_64-pc-windows-msvc",
+        "aarch64-pc-windows-msvc",
+        "x86_64-apple-darwin",
+        "aarch64-apple-darwin"
       ],
       "packages": [],
       "feedback": {
@@ -88,7 +91,10 @@
       "icon": "assets/todo.png",
       "homepage": "https://github.com/fynntang/KeyWake",
       "platforms": [
-        "windows-x86_64"
+        "x86_64-pc-windows-msvc",
+        "aarch64-pc-windows-msvc",
+        "x86_64-apple-darwin",
+        "aarch64-apple-darwin"
       ],
       "packages": [],
       "feedback": {
@@ -138,7 +144,10 @@
       "icon": "assets/markdown.png",
       "homepage": "https://github.com/fynntang/KeyWake",
       "platforms": [
-        "windows-x86_64"
+        "x86_64-pc-windows-msvc",
+        "aarch64-pc-windows-msvc",
+        "x86_64-apple-darwin",
+        "aarch64-apple-darwin"
       ],
       "packages": [],
       "feedback": {
@@ -190,7 +199,8 @@
       "icon": "assets/clipboard.png",
       "homepage": "https://github.com/fynntang/KeyWake",
       "platforms": [
-        "windows-x86_64"
+        "x86_64-pc-windows-msvc",
+        "aarch64-pc-windows-msvc"
       ],
       "packages": [],
       "feedback": {
@@ -246,7 +256,8 @@
       "icon": "assets/polyglot.png",
       "homepage": "https://github.com/fynntang/KeyWake",
       "platforms": [
-        "windows-x86_64"
+        "x86_64-pc-windows-msvc",
+        "aarch64-pc-windows-msvc"
       ],
       "packages": [],
       "feedback": {
@@ -312,7 +323,10 @@
       "icon": "assets/structured-data.png",
       "homepage": "https://github.com/fynntang/KeyWake",
       "platforms": [
-        "windows-x86_64"
+        "x86_64-pc-windows-msvc",
+        "aarch64-pc-windows-msvc",
+        "x86_64-apple-darwin",
+        "aarch64-apple-darwin"
       ],
       "packages": [],
       "feedback": {

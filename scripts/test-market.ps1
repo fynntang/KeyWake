@@ -136,8 +136,20 @@ if (-not $Hosted -and -not $Plugin) {
         $bundle = 'public-download'
         $version = (Get-Content "$root/launcher/Cargo.toml" | Select-String '^version = "([^"]+)"').Matches.Groups[1].Value
         $file = "$target/$bundle/market/index.json"
-        if ((Get-FileHash $file).Hash -ne (Get-FileHash "$target/KeyWake-v$version/market/index.json").Hash) { throw 'Wrong public index' }
-        if ((Get-Content $file -Raw | ConvertFrom-Json).plugins[0].packages[0].url -cne "https://github.com/fynntang/KeyWake/releases/download/v$version/scratchpad.zip") { throw 'Unexpected archive' }
+        $triple = (& rustc -vV | Select-String '^host: (\S+)$').Matches.Groups[1].Value
+        if ($triple -cnotin 'x86_64-pc-windows-msvc','aarch64-pc-windows-msvc') { throw 'Unsupported Windows test host' }
+        $release = 'https://github.com/fynntang/KeyWake/releases/download'
+        $url = (Get-Content $file -Raw | ConvertFrom-Json).plugins[0].packages[0].url
+        # The first public alpha used short asset names.
+        if ($url -ceq "$release/v0.0.0-alpha.20261219132301/scratchpad.zip") {
+            $version = '0.0.0-alpha.20261219132301'
+            $publishedBundle = "KeyWake-v$version"
+        } elseif ($url -ceq "$release/v$version/KeyWake-Plugin-scratchpad-$triple.zip") {
+            $publishedBundle = "KeyWake-v$version-$triple"
+        } else {
+            throw 'Unexpected archive'
+        }
+        if ((Get-FileHash $file).Hash -ne (Get-FileHash "$target/$publishedBundle/market/index.json").Hash) { throw 'Wrong public index' }
     }
     $pin = (Get-FileHash -LiteralPath "$target/$bundle/market/index.json").Hash.ToLowerInvariant()
     if (!$Published) { foreach ($id in 'scratchpad','todo','markdown','clipboard','polyglot','structured-data') {

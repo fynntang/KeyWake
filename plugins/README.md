@@ -55,7 +55,7 @@
 3. 在 `languages` 声明支持的语言，为 `name`、`description`、`commands`、`keywords` 分别填写 `zh` 和 `en`。搜索覆盖两种语言的名称、指令与关键词。每个插件在运行时读取程序旁的 `locales/zh.json` 和 `locales/en.json`，用 `keywake_sdk::messages().text("title")` 获取标题。独立调试时可把 `KEYWAKE_LOCALES_DIR` 临时设为语言包目录的绝对路径。
 4. 更新前关闭插件所有窗口，保留原身份和数据，只更新运行文件，再按 **F5**。可用 `cargo test --workspace --locked` 检查代码，并从“常规”切换语言和主题检查界面。
 
-手动复制的清单可以声明 `"platforms": ["windows-x86_64"]`。标识匹配轻唤当前进程的操作系统与处理器架构。缺省时仍检查实际程序格式与架构。程序不兼容时不会启动，按 **F5** 后查看“已安装”中的扫描提示。
+手动复制的清单可以声明 `"platforms": ["x86_64-pc-windows-msvc"]`。标识匹配轻唤当前进程的操作系统与处理器架构。缺省时仍检查实际程序格式与架构。程序不兼容时不会启动，按 **F5** 后查看“已安装”中的扫描提示。
 
 稿纸声明 `background` 和 `arithmetic_preview`。在 Windows 上可以后台保留，预载和搜索框算式预览均需用户主动开启。
 

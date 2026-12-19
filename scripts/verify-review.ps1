@@ -23,18 +23,15 @@ function Read-BoundedEntry($Entry, [long]$Limit) {
 }
 
 function Assert-Target([byte[]]$Bytes, [string]$Target) {
-    $arch = $Target.Split('-')[1]
-    if ($Target.StartsWith('windows-')) {
+    $arch = $Target.Split('-')[0]
+    if ($Target.EndsWith('-pc-windows-msvc')) {
         $reader = [Reflection.PortableExecutable.PEReader]::new([IO.MemoryStream]::new($Bytes))
         try {
             $pe = $reader.PEHeaders
-            $machine = @{x86_64=0x8664; aarch64=0xaa64; x86=0x14c}[$arch]
+            $machine = @{x86_64=0x8664; aarch64=0xaa64}[$arch]
             if ($pe.IsExe -and !$pe.IsDll -and [int]$pe.CoffHeader.Machine -eq $machine -and
-                ($pe.PEHeader.Magic -eq 'PE32') -eq ($arch -eq 'x86')) { return }
+                $pe.PEHeader.Magic -eq 'PE32Plus') { return }
         } finally { $reader.Dispose() }
-    } elseif ($Target.StartsWith('linux-')) {
-        if ([BitConverter]::ToString($Bytes,0,6) -ceq '7F-45-4C-46-02-01' -and
-            [BitConverter]::ToUInt16($Bytes,18) -eq @{x86_64=62; aarch64=183}[$arch]) { return }
     } elseif ([BitConverter]::ToString($Bytes,0,4) -ceq 'CF-FA-ED-FE' -and
         [BitConverter]::ToUInt32($Bytes,4) -eq @{x86_64=0x1000007; aarch64=0x100000c}[$arch]) { return }
     throw "Program format does not match $Target"
@@ -44,7 +41,7 @@ function Test-ReviewedPackage($Listing, $Package, [string]$Identity) {
     $target = $Package.target
     $relative = "packages/$Identity/$($Listing.version)/$target.zip"
     $fields = 'target','url','bytes','sha256','executable_sha256','manifest_sha256'
-    if ($target -cnotmatch '\A(windows-(x86|x86_64|aarch64)|(linux|macos)-(x86_64|aarch64))\z' -or
+    if ($target -cnotmatch '\A(x86_64|aarch64)-(pc-windows-msvc|apple-darwin)\z' -or
         $Package.url -isnot [string] -or $Package.url -cne $relative -or $Package.psbase.Keys.Count -ne $fields.Count -or
         @($Package.psbase.Keys | Where-Object { $_ -cnotin $fields }).Count) { throw "Invalid package fields: $relative" }
     foreach ($field in 'sha256','executable_sha256','manifest_sha256') {
@@ -88,7 +85,7 @@ function Test-ReviewedPackage($Listing, $Package, [string]$Identity) {
                 (ConvertTo-Json -InputObject $Listing[$field] -Compress -Depth 12)) { throw "Manifest mismatch: $field in $relative" }
         }
         $exe = $spec.id
-        if ($target.StartsWith('windows-')) { $exe += '.exe' }
+        if ($target.EndsWith('-pc-windows-msvc')) { $exe += '.exe' }
         $program = Read-BoundedEntry $zip.GetEntry($exe) 128MB
         if ([Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($program)) -ne $Package.executable_sha256) {
             throw "Executable SHA256 mismatch: $relative"

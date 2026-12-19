@@ -35,12 +35,14 @@ Assert-Rejected 'wrong version' {
     [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($dest)) | Out-Null
     [IO.File]::Copy($old,$dest)
 }
-Assert-Rejected 'wrong CPU' {
-    param($item,$pkg)
-    $old = Join-Path $folder $pkg.url
-    $pkg.target='windows-aarch64'
-    $item.platforms=@($pkg.target)
-    $pkg.url=$pkg.url.Replace('windows-x86_64','windows-aarch64')
-    [IO.File]::Copy($old,(Join-Path $folder $pkg.url))
+foreach ($invalid in 'aarch64-pc-windows-msvc','windows-x86_64') {
+    Assert-Rejected "wrong CPU or unsupported alias $invalid" {
+        param($item,$pkg)
+        $old = Join-Path $folder $pkg.url
+        $pkg.url=$pkg.url.Replace($pkg.target,$invalid)
+        $pkg.target=$invalid
+        $item.platforms=@($pkg.target)
+        [IO.File]::Copy($old,(Join-Path $folder $pkg.url))
+    }
 }
 Write-Output 'Review checks passed.'

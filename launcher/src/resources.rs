@@ -83,11 +83,16 @@ impl Launcher {
         self.general = settings;
         self.preview = None;
         self.preview_task = None;
-        (self.plugins, self.errors) = scan(&self.root, self.lang);
+        self.scan_plugins();
         self.refresh_grants();
         self.selected = 0;
         cx.notify();
         Ok(())
+    }
+
+    pub(super) fn scan_plugins(&mut self) {
+        (self.plugins, self.errors) =
+            scan_with_market(&self.root, self.lang, self.market.catalog.as_deref());
     }
 }
 
@@ -203,30 +208,44 @@ fn fixture(id: &str) -> Option<String> {
 }
 
 pub(super) fn scan(root: &Path, lang: Lang) -> (Vec<Plugin>, Vec<String>) {
+    scan_with_market(root, lang, None)
+}
+
+fn scan_with_market(
+    root: &Path,
+    lang: Lang,
+    current: Option<&keywake_market::Market>,
+) -> (Vec<Plugin>, Vec<String>) {
     let (mut plugins, mut warnings) = keywake_catalog::scan(root, lang);
     let market = keywake_market::Market::load(root, &root.join("data"));
     if let Some(error) = market.sources().first().and_then(|s| s.error) {
         warnings.push(text(lang, error).into());
     }
-    let entries = market.trusted_plugins();
-    let manifests = market.trusted_manifests();
+    // Never pair a manifest from one snapshot with an executable from another.
+    let entries = current
+        .into_iter()
+        .chain([&market])
+        .flat_map(|m| m.sources())
+        .filter(|s| s.enabled)
+        .filter_map(|s| s.index.as_ref())
+        .flat_map(|index| &index.plugins)
+        .filter_map(|item| Some((item, item.package()?)));
     plugins.retain_mut(|p| {
-        let verified = entries
-            .iter()
-            .find(|(id, version, exe, _)| {
-                id == &p.id
-                    && !id.starts_with("dev-")
-                    && version == &p.version
-                    && p.path.file_stem() == Some(exe.as_ref())
-            })
-            .and_then(|(_, _, _, binary)| {
-                let (_, manifest) = manifests.iter().find(|(id, _)| id == &p.id)?;
-                #[cfg(all(test, windows, feature = "window-tests"))]
-                let binary = &fixture(&p.id).unwrap_or_else(|| binary.clone());
-                p.reviewed_hashes = Some([binary.clone(), manifest.clone()]);
-                guard(root, p, false)
-            });
-        if verified.is_none() {
+        let verified = entries.clone().any(|(item, package)| {
+            if item.identity != p.id
+                || p.id.starts_with("dev-")
+                || item.version != p.version
+                || p.path.file_stem() != Some(item.id.as_ref())
+            {
+                return false;
+            }
+            let binary = &package.executable_sha256;
+            #[cfg(all(test, windows, feature = "window-tests"))]
+            let binary = &fixture(&p.id).unwrap_or_else(|| binary.clone());
+            p.reviewed_hashes = Some([binary.clone(), package.manifest_sha256.clone()]);
+            guard(root, p, false).is_some()
+        });
+        if !verified {
             warnings.push(format!("{} · {}", p.id, text(lang, "market_hash")));
             return false;
         }

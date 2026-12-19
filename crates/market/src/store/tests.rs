@@ -102,6 +102,44 @@ fn reject_read(url: &str, _: usize) -> super::Result<Vec<u8>> {
 }
 
 #[test]
+fn explicit_official_update_is_session_only_and_does_not_install() {
+    let dir = fixture();
+    let old = load(&dir);
+    let mut snapshot: Value = serde_json::from_slice(BUILTIN).unwrap();
+    let t = platform();
+    let base = "https://github.com/fynntang/KeyWake/releases/download/v0.0.0-alpha.20270101000000";
+    let item = &mut snapshot["plugins"][0];
+    item["version"] = json!("0.2.0");
+    item["platforms"] = json!([t]);
+    item["packages"] = json!([package(
+        &t,
+        &format!("{base}/KeyWake-Plugin-scratchpad-{t}.zip"),
+        b"verified"
+    )]);
+    let update = |index: &Value| {
+        old.clone().apply_with(
+            Change::Update,
+            |_| {},
+            |url, _| {
+                assert_eq!(url, super::PUBLISHED);
+                Ok(serde_json::to_vec(index).unwrap())
+            },
+        )
+    };
+    let latest = update(&snapshot).unwrap();
+    assert_eq!(latest.listing(0, 0).unwrap().1.version, "0.2.0");
+    assert_eq!(fs::read_dir(dir.path().join("plugins")).unwrap().count(), 0);
+    assert!(
+        old.clone()
+            .apply_with(Change::Update, |_| {}, |_, _| Err("market_network"))
+            .is_err()
+    );
+    assert_ne!(load(&dir).listing(0, 0).unwrap().1.version, "0.2.0");
+    snapshot["plugins"][0]["packages"][0]["url"] = json!(REMOTE);
+    assert_eq!(update(&snapshot).unwrap_err(), "market_address");
+}
+
+#[test]
 fn official_https_packages_need_an_explicit_install_and_fail_cleanly() {
     let dir = fixture();
     let mut index: Value =
@@ -128,7 +166,7 @@ fn official_https_packages_need_an_explicit_install_and_fail_cleanly() {
 }
 
 #[test]
-#[ignore = "requires the split Windows x64 build in KEYWAKE_RELEASE_TEST"]
+#[ignore = "requires the split build for this Rust target in KEYWAKE_RELEASE_TEST"]
 fn install_split_release_with_mock_downloads() {
     let bundle = std::env::var("KEYWAKE_RELEASE_TEST").unwrap();
     let root = Path::new(&bundle);
@@ -147,7 +185,7 @@ fn install_split_release_with_mock_downloads() {
     for (source, item) in hits {
         let entry = market.listing(source, item).unwrap().1;
         let target = dir.path().join("plugins").join(&entry.identity);
-        let file = format!("{}.zip", entry.id);
+        let file = format!("KeyWake-Plugin-{}-{}.zip", entry.id, platform());
         let calls = std::cell::Cell::new(0);
         market = market
             .apply_with(
@@ -175,15 +213,19 @@ fn install_split_release_with_mock_downloads() {
 
 #[test]
 fn package_selection_and_search_match_exact_process_targets_without_renumbering() {
+    assert_eq!(platform(), env!("KEYWAKE_TARGET"));
     let dir = fixture();
     let targets = [
-        "windows-x86_64",
-        "windows-aarch64",
-        "windows-x86",
-        "macos-x86_64",
-        "macos-aarch64",
-        "linux-x86_64",
-        "linux-aarch64",
+        "x86_64-pc-windows-msvc",
+        "aarch64-pc-windows-msvc",
+        "i686-pc-windows-msvc",
+        "x86_64-apple-darwin",
+        "aarch64-apple-darwin",
+        "x86_64-unknown-linux-gnu",
+        "aarch64-unknown-linux-gnu",
+        "x86_64-pc-windows-gnu",
+        "x86_64-unknown-linux-musl",
+        "i686-unknown-linux-gnu",
     ];
     let mut index = catalog("跨平台");
     let mut all = index["plugins"][0].clone();
@@ -236,13 +278,13 @@ fn package_selection_and_search_match_exact_process_targets_without_renumbering(
             assert_eq!(listing.package().unwrap().url, selected.url);
         }
     }
-    for target in ["windows-x64", "linux-x86", "windows", "macos-arm64"] {
+    for target in ["windows-x86_64", "linux-x86", "windows", "macos-arm64"] {
         assert!(market.search_for("", Some(0), target).is_empty());
     }
     // Official snapshots preserve all packages, not only the one used on load.
     let reloaded = load(&dir);
     assert_eq!(
-        reloaded.search_for("", Some(0), "windows-x86"),
+        reloaded.search_for("", Some(0), "i686-pc-windows-msvc"),
         [(0, 1), (0, 4)]
     );
 }

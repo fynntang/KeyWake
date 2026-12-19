@@ -25,7 +25,7 @@
 
 | 字段 | 值 |
 | --- | --- |
-| `target` | 例如 `windows-x86_64` |
+| `target` | 例如 `x86_64-pc-windows-msvc` |
 | `url` | 严格使用 `packages/<owner>/<repo>/<id>/<version>/<target>.zip`，只支持相对路径 |
 | `bytes` | 最终 ZIP 的实际字节数，整数 |
 | `sha256` | 完整 ZIP 文件的 SHA-256 |
@@ -58,21 +58,7 @@ Get-Content -Raw target/review-hello/alice.tools.hello.json
 
 ## 正式构建与交付
 
-Windows x64 预发布 `v0.0.0-alpha.20261219132301` 的发布基址为 `https://github.com/fynntang/KeyWake/releases/download/v0.0.0-alpha.20261219132301`。GitHub 附件为扁平结构，直接上传 `<BundleName>-packages/` 中的各 ZIP，内置包名为 `<id>.zip`，审核包的路径分隔符转换为 `--`。发布时另附生成的 `market/index.json`、主 ZIP 和 `SHA256SUMS.txt`，标记为预发布。不得原地替换已有版本。客户端只接受固定 HTTPS 目标以及受限的 GitHub 资产重定向。下文的 `packages/` 子路径仅适用于普通 HTTPS 文件服务器。
-
-使用 PowerShell 7.3+，在仓库根目录运行。以下示例只在本地生成测试分发产物，示例域名没有安装服务。每次使用新的目录名。每次构建后立即创建 ZIP 并验包，下一次构建会替换用于校验的 `target/release/KeyWake.exe`。
-
-```powershell
-$options = @{ BundleName = 'KeyWake-ReleaseTest'; ReleaseBase = 'https://packages.example.org/keywake/v1' }
-./scripts/build.ps1 @options
-[IO.Compression.ZipFile]::CreateFromDirectory("$PWD/target/KeyWake-ReleaseTest","$PWD/target/KeyWake-ReleaseTest-x64.zip")
-./scripts/verify-package.ps1 @options
-```
-
-- 主目录与主 ZIP 只交付 `KeyWake.exe`、`LICENSE`、`使用说明.txt`、`market/index.json` 和市场图标。插件程序仅在独立 ZIP 内。构建、验包都不向发布地址上传或请求文件。
-- 正式上线前，先确定由维护者控制的公共 HTTPS 基址。只用域名和普通路径段，不带凭据、端口、查询或片段。每次发布用新的不可变版本路径，替换示例基址重新构建、验包。基址末尾的斜杠可省略。脚本将审核材料中的相对路径整体接到基址后，如 `https://packages.example.org/keywake/v1/packages/scratchpad.zip`。
-- 经发行授权后，将 `target/<BundleName>-packages/` **内的文件**原样部署到 `<ReleaseBase>/packages/`，保留子目录。系统插件是 `<id>.zip`，已审核的其他插件是 `<owner>/<repo>/<id>/<version>/<target>.zip`。逐个核对目标可下载和实际 SHA-256 后再分发主 ZIP。保留旧版路径供旧客户端重装，不要重新压缩或原位替换。
-- [构建脚本](../scripts/build.ps1)将[内置条目](../marketplaces/index.json)与已合并的审核记录合成唯一的官方索引。它在写入最终 URL 后计算原始文件的 SHA-256，编译进启动器。用户无法在运行时另选来源。[验包脚本](../scripts/verify-package.ps1)重建索引并核对主目录、主 ZIP、分离归档、程序与清单摘要。客户端安装时仍校验目标、版本及指纹，断网或校验失败可在问题解决后重试。
+请参阅[四目标打包与增量发行](distribution.md)。正式附件名不含版本，下载地址保留不可变标签。首版 v0.0.0-alpha.20261219132301 的历史链接继续有效。
 
 ### 本地离线验证
 
@@ -144,10 +130,10 @@ $options = @{ BundleName = 'KeyWake-ReleaseTest'; ReleaseBase = 'https://package
 
 | 系统与进程架构 | Rust 编译目标示例 | 索引 `packages[].target` 与清单 `platforms` 值 | ZIP 根目录程序 |
 | --- | --- | --- | --- |
-| Windows x64 | `x86_64-pc-windows-msvc` | `windows-x86_64` | `hello.exe` |
-| Windows ARM64 | `aarch64-pc-windows-msvc` | `windows-aarch64` | `hello.exe` |
-| Windows x86（32 位） | `i686-pc-windows-msvc` | `windows-x86` | `hello.exe` |
-| macOS Intel | `x86_64-apple-darwin` | `macos-x86_64` | `hello` |
-| macOS Apple 芯片 | `aarch64-apple-darwin` | `macos-aarch64` | `hello` |
-| Linux x64 | `x86_64-unknown-linux-gnu` | `linux-x86_64` | `hello` |
-| Linux ARM64 | `aarch64-unknown-linux-gnu` | `linux-aarch64` | `hello` |
+| Windows x64 | `x86_64-pc-windows-msvc` | `x86_64-pc-windows-msvc` | `hello.exe` |
+| Windows ARM64 | `aarch64-pc-windows-msvc` | `aarch64-pc-windows-msvc` | `hello.exe` |
+| Windows x86（32 位） | `i686-pc-windows-msvc` | `i686-pc-windows-msvc` | `hello.exe` |
+| macOS Intel | `x86_64-apple-darwin` | `x86_64-apple-darwin` | `hello` |
+| macOS Apple 芯片 | `aarch64-apple-darwin` | `aarch64-apple-darwin` | `hello` |
+| Linux x64 | `x86_64-unknown-linux-gnu` | `x86_64-unknown-linux-gnu` | `hello` |
+| Linux ARM64 | `aarch64-unknown-linux-gnu` | `aarch64-unknown-linux-gnu` | `hello` |

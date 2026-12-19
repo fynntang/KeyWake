@@ -14,7 +14,7 @@ $spec.author = $Owner
 $spec.feedback.page = "https://github.com/$Owner/tools/issues"
 $spec.commands.en += 'hello'
 $manifest = [Text.Encoding]::UTF8.GetBytes(($spec | ConvertTo-Json -Depth 12))
-$target = 'windows-x86_64'
+$target = 'x86_64-pc-windows-msvc'
 $url = "packages/$Owner/tools/hello/$($spec.version)/$target.zip"
 $dir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($ReviewDirectory)
 if ($dir -eq [IO.Path]::GetFullPath("$root/marketplaces/reviewed")) { throw 'Use a temporary fixture folder' }

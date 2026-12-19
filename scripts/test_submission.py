@@ -13,7 +13,7 @@ def event(**replacements):
         "版本": "1.0.0", "中文名称": "计数", "英文名称": "Counter",
         "中文简介": "本地计数", "英文简介": "Offline counter",
         "中文更新说明": "首次发布", "英文更新说明": "First release",
-        "反馈页面": "https://github.com/sample/tools/issues", "平台与架构": "windows-x86_64",
+        "反馈页面": "https://github.com/sample/tools/issues", "平台与架构": "x86_64-pc-windows-msvc",
         "固定版本 ZIP 地址": "https://github.com/sample/tools/releases/download/v1.0.0/hello.zip",
         "ZIP 字节数": "1024", "ZIP SHA-256": "a"*64, "程序 SHA-256": "b"*64,
         "plugin.json SHA-256": "c"*64, "审核材料": "Local test only",
@@ -32,7 +32,7 @@ class Submission(unittest.TestCase):
             self.assertEqual(path, out / "sample.tools.hello.json")
             data = json.loads(path.read_text("utf-8"))
             package = data["packages"][0]
-            self.assertEqual(package["url"], "packages/sample/tools/hello/1.0.0/windows-x86_64.zip")
+            self.assertEqual(package["url"], "packages/sample/tools/hello/1.0.0/x86_64-pc-windows-msvc.zip")
             self.assertTrue(package["download_url"].endswith("/v1.0.0/hello.zip"))
             self.assertNotIn("system", data)
             with self.assertRaises(FileExistsError):
@@ -46,7 +46,7 @@ class Submission(unittest.TestCase):
             ("版本", "latest"), ("中文名称", "x\u202ey"), ("ZIP 字节数", "67108865"),
             ("固定版本 ZIP 地址", "https://github.com/sample/tools/releases/download/v2.0.0/a.zip"),
             ("固定版本 ZIP 地址", "https://github.com/sample/tools/releases/download/v1.0.0/../a.zip"),
-            ("平台与架构", "windows-x86"), ("反馈页面", "http://unknown.invalid"),
+            ("平台与架构", "i686-pc-windows-msvc"), ("反馈页面", "http://unknown.invalid"),
             ("程序 SHA-256", "x"*64), ("plugin.json SHA-256", ""), ("ZIP SHA-256", "1"*63),
             ("作者或团队", "Team\n### 插件 ID\nother"),
         ]:

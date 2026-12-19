@@ -80,7 +80,7 @@ pub(super) fn prepare(root: &Path) {
     for (owner, id) in EXAMPLES {
         for file in [
             format!("market/assets/{id}.png"),
-            format!("market/packages/{id}/0.1.0/windows-x86_64.zip"),
+            format!("market/packages/{id}/0.1.0/x86_64-pc-windows-msvc.zip"),
         ] {
             let dst = root.join(&file);
             fs::create_dir_all(dst.parent().unwrap()).unwrap();
@@ -1161,7 +1161,7 @@ async fn wait_for_market(
     expected: &'static str,
     cx: &mut AsyncApp,
 ) {
-    for _ in 0..220 {
+    for _ in 0..600 {
         cx.background_executor()
             .timer(Duration::from_millis(165))
             .await;

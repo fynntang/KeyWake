@@ -132,7 +132,7 @@ impl Launcher {
             }
             Action::Rescan => {
                 self.refresh_apps(true);
-                (self.plugins, self.errors) = scan(&self.root, self.lang);
+                self.scan_plugins();
                 self.read_panel_options();
                 self.refresh_grants();
                 self.selected = 0;

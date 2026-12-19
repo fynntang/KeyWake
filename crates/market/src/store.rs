@@ -3,6 +3,8 @@ use keywake_i18n::Lang;
 use std::path::{Path, PathBuf};
 
 pub(crate) const PACKAGE_LIMIT: usize = 64 * 1024 * 1024;
+pub(crate) const PUBLISHED: &str =
+    "https://raw.githubusercontent.com/fynntang/KeyWake/main/marketplaces/published/index.json";
 type Result<T> = std::result::Result<T, &'static str>;
 
 #[derive(Clone, Debug)]
@@ -49,6 +51,7 @@ pub struct Market {
 
 #[derive(Clone, Debug)]
 pub enum Change {
+    Update,
     Add(String),
     Refresh(usize),
     Enable(usize, bool),
@@ -63,7 +66,16 @@ impl Market {
     }
 
     fn pinned(root: &Path, pin: &str) -> Self {
-        let local = root.join("market").join("index.json");
+        #[cfg(all(target_os = "macos", not(test)))]
+        let resources = std::env::current_exe()
+            .expect("current executable")
+            .parent()
+            .and_then(Path::parent)
+            .expect("KeyWake.app/Contents")
+            .join("Resources");
+        #[cfg(any(not(target_os = "macos"), test))]
+        let resources = root;
+        let local = resources.join("market").join("index.json");
         let location = local.to_string_lossy();
         // canonicalize() on Windows prepends a verbatim prefix to our own
         // absolute install path. Never normalize a user-entered device path.
@@ -173,6 +185,60 @@ impl Market {
     ) -> Result<Self> {
         let invalid = "market_address";
         match change {
+            Change::Update => {
+                let bytes = read(PUBLISHED, INDEX_LIMIT)?;
+                let incoming = Index::parse(&bytes, PUBLISHED)?;
+                let index = self.sources[0].index.as_mut().ok_or("market_hash")?;
+                for mut item in incoming.plugins {
+                    let Some(target) = item.package() else {
+                        continue;
+                    };
+                    let Some(slot) = index
+                        .plugins
+                        .iter_mut()
+                        .find(|old| old.identity == item.identity)
+                    else {
+                        continue;
+                    };
+                    if !keywake_catalog::is_bundled(&item.identity) {
+                        continue;
+                    }
+                    let tag = target
+                        .url
+                        .strip_prefix(
+                            "https://github.com/fynntang/KeyWake/releases/download/v0.0.0-alpha.",
+                        )
+                        .and_then(|p| {
+                            p.strip_suffix(&format!(
+                                "/KeyWake-Plugin-{}-{}.zip",
+                                item.id,
+                                crate::platform()
+                            ))
+                        })
+                        .ok_or("market_address")?;
+                    if tag.len() != 14
+                        || !tag.bytes().all(|b| b.is_ascii_digit())
+                        || target
+                            .bytes
+                            .is_none_or(|n| n == 0 || n > PACKAGE_LIMIT as u64)
+                        || [
+                            &target.sha256,
+                            &target.manifest_sha256,
+                            &target.executable_sha256,
+                        ]
+                        .iter()
+                        .any(|s| s.bytes().all(|b| b == b'0'))
+                    {
+                        return Err("market_index");
+                    }
+                    // Only retain a validated package for this build. Never fetch artwork.
+                    item.packages = vec![target.clone()];
+                    item.platforms = vec![crate::platform()];
+                    item.preview_png = slot.preview_png.clone();
+                    item.icon = slot.icon.clone();
+                    *slot = item;
+                }
+            }
             Change::Refresh(0) => self.sources[0].fetch(&self.pin, &read)?,
             Change::Install(i, j) => {
                 let (_, item) = self.listing(i, j).ok_or(invalid)?;

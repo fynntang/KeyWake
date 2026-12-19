@@ -2,10 +2,12 @@
 using namespace System.Collections.Generic
 using namespace System.Reflection.PortableExecutable
 
-# Run after build.ps1 and creation of the x64 ZIP.
+# Run after build.ps1 and creation of the portable ZIP.
 # All archives are read as streams. No extraction and no executable is run.
 [CmdletBinding()]
 param(
+    [ValidateSet('x86_64-pc-windows-msvc','aarch64-pc-windows-msvc',IgnoreCase=$false)][string]$Target = 'x86_64-pc-windows-msvc',
+    [string]$Plan,
     [ValidatePattern('^[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)*$')][string]$BundleName = 'KeyWake-Local',
     [string]$ReviewDirectory,
     [ValidatePattern('^https://(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?!local\b|localhost\b)[a-z]{2,63}(?:/[a-z0-9_-][a-z0-9._-]*)*/?\z')]
@@ -15,26 +17,44 @@ $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 $root = Split-Path -Parent $PSScriptRoot
 $bundle = Join-Path $root "target/$BundleName"
-$release = if ($ReleaseBase) { "$root/target/alpha-build/release" } else { "$root/target/release" }
-$outer = "$bundle-x64.zip"
+$config = & "$PSScriptRoot/read-build-plan.ps1" $Plan $Target $ReleaseBase
+$machine = if ($Target -eq 'aarch64-pc-windows-msvc') { [Machine]::Arm64 } else { [Machine]::Amd64 }
+$release = if ($ReleaseBase) { "$root/target/alpha-build/$Target/release" }
+    elseif ($Target -eq 'aarch64-pc-windows-msvc') { "$root/target/$Target/release" } else { "$root/target/release" }
+$outer = "$bundle-$Target.zip"
 $ids = 'scratchpad', 'todo', 'markdown', 'clipboard', 'polyglot', 'structured-data'
 $files = [Dictionary[string,object]]::new([StringComparer]::Ordinal)
 $packages = "$bundle/market/packages"
 $prefix = ''
 if ($ReleaseBase) {
+    $outer = "$bundle-assets/KeyWake-Portable-$Target.zip"
     $packages = "$bundle-packages"
     $prefix = $ReleaseBase.TrimEnd('/') + '/'
 }
 
-function Assert-X64Image([string]$Path) {
+function Assert-TargetImage([string]$Path) {
     $stream = [IO.File]::OpenRead($Path)
     try {
         $reader = [PEReader]::new($stream)
         try {
             $pe = $reader.PEHeaders
-            if (-not $pe.IsExe -or $pe.IsDll -or $pe.CoffHeader.Machine -ne [Machine]::Amd64 -or
+            if (-not $pe.IsExe -or $pe.IsDll -or $pe.CoffHeader.Machine -ne $machine -or
                 $pe.PEHeader.Magic -ne [PEMagic]::PE32Plus) {
-                throw "Expected x64 PE executable in $Path"
+                throw "Expected $Target PE executable in $Path"
+            }
+            if ($ReleaseBase) {
+                $imports = $pe.PEHeader.ImportTableDirectory
+                $table = $reader.GetSectionData($imports.RelativeVirtualAddress).GetReader()
+                for ($offset = 12; $offset -lt $imports.Size; $offset += 20) {
+                    $table.Offset = $offset
+                    $rva = $table.ReadInt32()
+                    if (!$rva) { break }
+                    $dll = $reader.GetSectionData($rva).GetReader()
+                    $name = $dll.ReadUTF8([Math]::Min(256,$dll.Length)).Split([char]0)[0]
+                    if ($name -match '^(VCRUNTIME|MSVCP[0-9]|WebView2Loader)') {
+                        throw "Unbundled runtime dependency in $Path ($name)"
+                    }
+                }
             }
         } finally { $reader.Dispose() }
     } finally { $stream.Dispose() }
@@ -70,7 +90,7 @@ function Add-BundleFile([string]$Name, [string]$Source) {
     if ($size -le 0 -or ($Source -and $hash -cne (Get-FileHash -LiteralPath $Source -Algorithm SHA256).Hash)) {
         throw "Empty file or stale build in $Name"
     }
-    if ($Name.EndsWith('.exe')) { Assert-X64Image $path }
+    if ($Name.EndsWith('.exe')) { Assert-TargetImage $path }
     $files.Add($Name, [pscustomobject]@{ Bytes = $size; Hash = $hash })
 }
 
@@ -91,35 +111,23 @@ function Get-BundlePaths([IO.DirectoryInfo]$Directory, [string]$Base = $bundle) 
 
 $actual = @(Get-BundlePaths ([IO.DirectoryInfo]::new($bundle)))
 if ($ReleaseBase) { $separate = @(Get-BundlePaths ([IO.DirectoryInfo]::new($packages)) $packages) }
-Add-BundleFile 'KeyWake.exe' "$release/KeyWake.exe"
-& "$PSScriptRoot/verify-icon.ps1" -Program "$bundle/KeyWake.exe"
-Add-BundleFile 'LICENSE' "$root/LICENSE"
-Add-BundleFile '使用说明.txt'
-$readme = [IO.File]::ReadAllText("$root/README.md")
-$split = $readme.IndexOf('## 从源码构建', [StringComparison]::Ordinal)
-if ($split -le 0 -or [IO.File]::ReadAllText("$bundle/使用说明.txt") -cne
-    ($readme.Substring(0, $split) + [Environment]::NewLine)) {
-    throw 'Usage instructions differ from README.md'
+if ($config.BuildHost) {
+    Add-BundleFile 'KeyWake.exe' "$release/KeyWake.exe"
+    & "$PSScriptRoot/verify-icon.ps1" -Program "$bundle/KeyWake.exe"
+    Add-BundleFile 'LICENSE' "$root/LICENSE"
+    Add-BundleFile '使用说明.txt'
+    $readme = [IO.File]::ReadAllText("$root/README.md")
+    $split = $readme.IndexOf('## 从源码构建', [StringComparison]::Ordinal)
+    if ($split -le 0 -or [IO.File]::ReadAllText("$bundle/使用说明.txt") -cne
+        ($readme.Substring(0, $split) + [Environment]::NewLine)) {
+        throw 'Usage instructions differ from README.md'
+    }
 }
-
 # Reconstruct the exact local index from the source and verified ZIP sizes/hashes.
 Add-BundleFile 'market/index.json'
 $index = [IO.File]::ReadAllText("$root/marketplaces/index.json") | ConvertFrom-Json -AsHashtable
 if ($index.version -ne 1 -or $index.plugins.Count -ne $ids.Count) { throw 'Invalid source index' }
 foreach ($id in $ids) {
-    $inner = [Dictionary[string,object]]::new([StringComparer]::Ordinal)
-    $bytes = [long]0
-    foreach ($name in "$id.exe", 'plugin.json', 'assets/icon.png', 'locales/zh.json', 'locales/en.json') {
-        $source = if ($name -ceq "$id.exe") { "$release/$name" } else { "$root/plugins/$id/$name" }
-        if ($name -ceq "$id.exe") { Assert-X64Image $source }
-        $size = (Get-Item -LiteralPath $source).Length
-        if ($size -le 0) { throw "Empty package input: $source" }
-        $inner.Add($name, [pscustomobject]@{
-            Bytes = $size
-            Hash = (Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash
-        })
-        $bytes += $inner[$name].Bytes
-    }
     $manifest = [IO.File]::ReadAllText("$root/plugins/$id/plugin.json") | ConvertFrom-Json -AsHashtable
     $matchesById = @($index.plugins | Where-Object { $_.id -ceq $id })
     if ($matchesById.Count -ne 1) { throw "Missing or duplicate source listing for $id" }
@@ -136,12 +144,32 @@ foreach ($id in $ids) {
         }
     }
     Add-BundleFile "market/assets/$id.png" "$root/plugins/$id/assets/icon.png"
-    $url = "packages/$id.zip"
-    $archive = Join-Path $packages "$id.zip"
+    $item.platforms = @($Target)
+    if ($config.Reuse.Contains($id)) {
+        $item.packages = @($config.Reuse[$id])
+        if ($config.Sizes.Contains($id)) { $item['bundled_bytes'] = $config.Sizes[$id] }
+        continue
+    }
+    $inner = [Dictionary[string,object]]::new([StringComparer]::Ordinal)
+    $bytes = [long]0
+    foreach ($name in "$id.exe", 'plugin.json', 'assets/icon.png', 'locales/zh.json', 'locales/en.json') {
+        $source = if ($name -ceq "$id.exe") { "$release/$name" } else { "$root/plugins/$id/$name" }
+        if ($name -ceq "$id.exe") { Assert-TargetImage $source }
+        $size = (Get-Item -LiteralPath $source).Length
+        if ($size -le 0) { throw "Empty package input: $source" }
+        $inner.Add($name, [pscustomobject]@{
+            Bytes = $size
+            Hash = (Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash
+        })
+        $bytes += $inner[$name].Bytes
+    }
+    $asset = if ($ReleaseBase) { "KeyWake-Plugin-$id-$Target.zip" } else { "$id.zip" }
+    $url = "packages/$asset"
+    $archive = Join-Path $packages $asset
     if (!$ReleaseBase) { Add-BundleFile "market/$url" }
     Assert-Archive $archive $inner
     $item.packages = @([ordered]@{
-        target = 'windows-x86_64'; url = $prefix + $(if ($prefix -match '^https://github\.com/') { "$id.zip" } else { $url })
+        target = $Target; url = $prefix + $(if ($prefix -match '^https://github\.com/') { $asset } else { $url })
         sha256 = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
         executable_sha256 = $inner["$id.exe"].Hash.ToLowerInvariant()
         manifest_sha256 = $inner['plugin.json'].Hash.ToLowerInvariant()
@@ -150,7 +178,8 @@ foreach ($id in $ids) {
     $item['bundled_bytes'] = $bytes
 }
 $reviewed = @(& "$PSScriptRoot/verify-review.ps1" -ReviewDirectory $ReviewDirectory)
-$archiveCount = $ids.Count
+$archiveCount = $ids.Count - $config.Reuse.Count
+$panel = $index.plugins | Where-Object { $_.id -ceq 'clipboard' }
 foreach ($record in $reviewed) {
     if ($record.Preview) {
         $icon = "market/$($record.Listing.icon)"
@@ -176,13 +205,15 @@ foreach ($record in $reviewed) {
     $index.plugins += $record.Listing
 }
 if ($ReleaseBase -and $separate.Count -ne $archiveCount) { throw 'Unexpected standalone archives' }
-$pinned = $files['market/index.json'].Hash.ToLowerInvariant()
-$launcher = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes("$bundle/KeyWake.exe"))
-if (!$launcher.Contains($pinned)) {
-    throw 'The launcher does not embed the SHA256 fingerprint of this exact index'
-}
-if (!$launcher.Contains((Get-FileHash -LiteralPath "$release/clipboard.exe" -Algorithm SHA256).Hash)) {
-    throw 'The launcher does not embed the verified clipboard program fingerprint'
+if ($config.BuildHost) {
+    $pinned = $files['market/index.json'].Hash.ToLowerInvariant()
+    $launcher = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes("$bundle/KeyWake.exe"))
+    if (!$launcher.Contains($pinned)) {
+        throw 'The launcher does not embed the SHA256 fingerprint of this exact index'
+    }
+    if (!$launcher.Contains($panel.packages[0].executable_sha256.ToUpperInvariant())) {
+        throw 'The launcher does not embed the verified clipboard program fingerprint'
+    }
 }
 $shipped = [IO.File]::ReadAllText("$bundle/market/index.json") | ConvertFrom-Json -AsHashtable
 if (($shipped | ConvertTo-Json -Compress -Depth 12) -cne ($index | ConvertTo-Json -Compress -Depth 12)) {
@@ -192,6 +223,10 @@ foreach ($name in $actual) {
     if (-not $files.ContainsKey($name)) { throw "Unexpected file in bundle: $name" }
 }
 if ($actual.Count -ne $files.Count) { throw 'Missing files in bundle' }
+if (!$config.BuildHost) {
+    Write-Output "OK  $archiveCount verified plugin ZIPs, $($config.Reuse.Count) reused entries, $Target index only (host unchanged)"
+    return
+}
 Assert-Archive $outer $files
-Write-Output "OK  $($files.Count) files, 0 preinstalled plugins, $archiveCount verified plugin ZIPs, x64 launcher and six x64 system plugins"
-Write-Output "$BundleName-x64.zip  $((Get-Item -LiteralPath $outer).Length) bytes  SHA256 $((Get-FileHash -LiteralPath $outer -Algorithm SHA256).Hash)"
+Write-Output "OK  $($files.Count) files, 0 preinstalled plugins, $archiveCount verified plugin ZIPs, $($config.Reuse.Count) reused entries, $Target launcher"
+Write-Output "$([IO.Path]::GetFileName($outer))  $((Get-Item -LiteralPath $outer).Length) bytes  SHA256 $((Get-FileHash -LiteralPath $outer -Algorithm SHA256).Hash)"

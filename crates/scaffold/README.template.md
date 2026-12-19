@@ -38,7 +38,7 @@ Copy-Item -LiteralPath '.\assets' -Destination $dest -Recurse
 
 在搜索框中按 F5，输入 `{id}` 并回车。点击示例按钮增加计数，按 Ctrl+D 分离。修改 `src/main.rs` 编写自己的功能，改 `plugin.json` 中的名称与关键词，保持目录名和 id 一致，保留 `system` 为 false。
 
-手动安装时，`plugin.json` 可以声明 `"platforms": ["windows-x86_64"]`。平台取轻唤进程的操作系统和处理器架构，如 `windows-x86_64`、`macos-aarch64` 或 `linux-x86_64`。即使省略此字段，轻唤也会检查实际的程序格式和架构。不兼容时不会运行，请按 **F5** 后查看扫描提示并更换匹配的程序。
+手动安装时，`plugin.json` 可以声明 `"platforms": ["x86_64-pc-windows-msvc"]`。平台取轻唤进程的操作系统和处理器架构，如 `x86_64-pc-windows-msvc`、`aarch64-apple-darwin` 或 `x86_64-unknown-linux-gnu`。即使省略此字段，轻唤也会检查实际的程序格式和架构。不兼容时不会运行，请按 **F5** 后查看扫描提示并更换匹配的程序。
 
 界面文案放在 `locales/zh.json` 与 `locales/en.json`，由 `keywake_sdk::messages().text("title")` 读取。在设置页切换语言和主题后应保留计数。通过 `keywake_sdk::paths()` 获取当前插件的数据、配置和缓存目录。按上面的路径安装后，托管运行时默认数据目录为 `data/dev-plugins/dev-local/{id}/{id}/`。变更发布者或仓库名将使用另一份数据目录。原生程序拥有当前用户权限。
 
@@ -62,7 +62,7 @@ Run `cargo build --release --target-dir target` in this project. Set `$app` in t
 
 Supply one static **256×256 PNG** at `assets/icon.png`, up to 1 MiB. Transparency is preserved. Include at least one visible pixel. The home screen, search and preview use 36 logical pixels, installed plugins use 34, the market uses 42 and details use 40. Attached and detached title bars use 22 and 28 respectively.
 
-The manifest may declare `"platforms": ["windows-x86_64"]` for a manually installed build. KeyWake always checks the executable against the launcher's operating system and CPU architecture. Check the scan warning if a binary is incompatible.
+The manifest may declare `"platforms": ["x86_64-pc-windows-msvc"]` for a manually installed build. KeyWake always checks the executable against the launcher's operating system and CPU architecture. Check the scan warning if a binary is incompatible.
 
 Development files remain yours to manage. Submit the ZIP, executable and manifest hashes for each target to the KeyWake repository for review before distribution.
 

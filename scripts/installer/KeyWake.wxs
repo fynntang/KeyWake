@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="$(var.Name) $(var.Version)" Language="2052" Codepage="936"
+           Version="$(var.MsiVersion)" Manufacturer="KeyWake" UpgradeCode="$(var.UpgradeCode)">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser" InstallPrivileges="limited" />
+    <MajorUpgrade Schedule="afterInstallInitialize" DowngradeErrorMessage="已安装更新版本的轻唤。" />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+    <Icon Id="KeyWake.ico" SourceFile="$(var.Icon)" />
+    <Property Id="ARPPRODUCTICON" Value="KeyWake.ico" />
+    <Property Id="MSIRESTARTMANAGERCONTROL" Value="Disable" />
+    <UIRef Id="WixUI_Minimal" />
+    <WixVariable Id="WixUILicenseRtf" Value="$(var.License)" />
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="LocalAppDataFolder">
+        <Directory Id="Programs" Name="Programs">
+          <Directory Id="INSTALLDIR" Name="$(var.Name)">
+            <Component Id="Launcher" Guid="f38f6ef2-83a0-42f4-8361-0cb944fb$(var.GuidSuffix)">
+              <RegistryValue Root="HKCU" Key="Software\KeyWake\Installer\$(var.Platform)" Name="Launcher" Type="string" Value="$(var.Version)" KeyPath="yes" />
+              <File Id="LauncherExe" Source="$(var.Bundle)\KeyWake.exe" />
+              <File Id="License" Source="$(var.Bundle)\LICENSE" />
+              <File Id="Guide" Source="$(var.Bundle)\使用说明.txt" />
+              <Shortcut Id="StartMenu" Directory="ProgramMenuFolder" Name="$(var.Name)" Target="[#LauncherExe]" WorkingDirectory="INSTALLDIR" Icon="KeyWake.ico" />
+              <RemoveFolder Id="AppFolder" On="uninstall" />
+            </Component>
+            <Directory Id="Market" Name="market">
+              <Component Id="Catalog" Guid="f5a9314f-2bc3-4cd4-bcb6-7ce953ac$(var.GuidSuffix)">
+                <RegistryValue Root="HKCU" Key="Software\KeyWake\Installer\$(var.Platform)" Name="Catalog" Type="string" Value="$(var.Version)" KeyPath="yes" />
+                <File Id="CatalogJson" Source="$(var.Bundle)\market\index.json" />
+                <RemoveFolder Id="MarketFolder" On="uninstall" />
+              </Component>
+              <Directory Id="Assets" Name="assets">
+                <Component Id="Icons" Guid="71195fc6-25d0-4818-84ab-abe05a9f$(var.GuidSuffix)">
+                  <RegistryValue Root="HKCU" Key="Software\KeyWake\Installer\$(var.Platform)" Name="Icons" Type="string" Value="$(var.Version)" KeyPath="yes" />
+                  <?foreach id in clipboard;markdown;polyglot;scratchpad;structured-data;todo?>
+                  <File Source="$(var.Bundle)\market\assets\$(var.id).png" />
+                  <?endforeach?>
+                  <RemoveFolder Id="AssetsFolder" On="uninstall" />
+                </Component>
+              </Directory>
+            </Directory>
+          </Directory>
+        </Directory>
+      </Directory>
+      <Directory Id="ProgramMenuFolder" />
+    </Directory>
+    <Feature Id="Main" Title="KeyWake" Level="1">
+      <ComponentRef Id="Launcher" />
+      <ComponentRef Id="Catalog" />
+      <ComponentRef Id="Icons" />
+    </Feature>
+  </Product>
+</Wix>
