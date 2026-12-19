@@ -220,6 +220,7 @@ impl Launcher {
         if p.id.starts_with("dev-") || self.market.progress.is_some() {
             return;
         }
+        self.market.target = None;
         if self.plugin_status(&p.id) != "stopped" {
             self.market.result = Some(Err("uninstall_busy"));
             cx.notify();

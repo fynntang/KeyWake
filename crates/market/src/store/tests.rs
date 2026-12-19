@@ -1,6 +1,6 @@
 //! Only the bundled fixture and temporary local sources use the filesystem reader.
 //! Every remote transaction receives an in-memory transport.
-use super::{Change, Market, PACKAGE_LIMIT};
+use super::{Change, Market, PACKAGE_LIMIT, Progress};
 use crate::{Index, platform};
 use keywake_i18n::Lang;
 use serde_json::{Value, json};
@@ -162,6 +162,49 @@ fn official_https_packages_need_an_explicit_install_and_fail_cleanly() {
         );
         assert_eq!(result.err(), Some(error));
         assert_eq!(fs::read_dir(dir.path().join("plugins")).unwrap().count(), 0);
+    }
+}
+
+#[cfg(windows)]
+#[test]
+#[ignore = "requires a clean local Windows bundle in KEYWAKE_LOCAL_TEST"]
+fn install_local_windows_catalog() {
+    let root = std::path::PathBuf::from(std::env::var_os("KEYWAKE_LOCAL_TEST").unwrap());
+    assert!(!root.join("plugins").exists());
+    let dir = tempfile::tempdir().unwrap();
+    let market = dir.path().join("market");
+    fs::create_dir_all(market.join("packages")).unwrap();
+    fs::copy(root.join("market/index.json"), market.join("index.json")).unwrap();
+    for id in keywake_catalog::BUNDLED_IDS {
+        let name = format!("{}.zip", id.rsplit('/').next().unwrap());
+        fs::copy(
+            root.join("market/packages").join(&name),
+            market.join("packages").join(name),
+        )
+        .unwrap();
+    }
+    let mut catalog = load(&dir);
+    let hits = catalog.search("", None);
+    assert_eq!(hits.len(), keywake_catalog::BUNDLED_IDS.len());
+    assert!(!dir.path().join("plugins").exists());
+    for (source, item) in hits {
+        let id = catalog.listing(source, item).unwrap().1.identity.clone();
+        assert!(keywake_catalog::is_bundled(&id));
+        catalog = catalog
+            .apply_with(
+                Change::Install(source, item),
+                |_| {},
+                |url, limit| {
+                    assert!(!url.starts_with("https:"));
+                    crate::source::read(url, limit)
+                },
+            )
+            .unwrap();
+        let plugin =
+            keywake_catalog::load(&dir.path().join("plugins").join(&id), true, Lang::Zh).unwrap();
+        crate::compatibility::check(&plugin).unwrap();
+        assert_eq!(plugin.id, id);
+        eprintln!("Verified {id}");
     }
 }
 
@@ -499,10 +542,13 @@ fn reviewed_third_party_installs_from_local_or_mock_https_with_separate_fingerpr
             market.apply(Change::Install(0, 0), progress)
         }
         .unwrap();
-        assert_eq!(
-            stages.into_inner(),
-            ["market_downloading", "market_verifying"]
-        );
+        let stages = stages.into_inner();
+        let mut steps = stages.as_slice();
+        if url == REMOTE {
+            assert!(matches!(steps[0], Progress::Download { received: 0, .. }));
+            steps = &steps[1..];
+        }
+        assert_eq!(steps, [Progress::Verifying, Progress::Installing]);
         let (plugins, errors) = keywake_catalog::scan(dir.path(), Lang::En);
         assert!(errors.is_empty(), "{errors:?}");
         assert_eq!(plugins.len(), 1);

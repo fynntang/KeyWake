@@ -108,14 +108,7 @@ impl Management {
                 &size_label(app.lang, pkg.bytes),
                 42,
             ));
-            actions = actions.child(
-                action("go-install", t("market_install"), true, false).on_click(cx.listener(
-                    move |this, _, _, cx| {
-                        this.page = Page::Confirm(i, j);
-                        cx.notify();
-                    },
-                )),
-            );
+            actions = actions.child(self.install_button(app, i, j, cx));
         } else {
             actions = actions.child(muted().child(t("market_unavailable")));
         }

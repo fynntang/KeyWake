@@ -1,7 +1,7 @@
 //! The launcher owns the current catalog and in-flight work. Closing Settings
 //! during a download must not skip discovery when installation completes.
 use super::*;
-use keywake_market::{Change, Market};
+use keywake_market::{Change, Market, Progress};
 use std::{path::Path, sync::Arc};
 
 #[derive(Default)]
@@ -10,11 +10,28 @@ pub(super) struct Controller {
     pub(super) catalog: Option<Arc<Market>>,
     pub(super) removing: Option<String>,
     pub(super) progress: Option<&'static str>,
+    pub(super) target: Option<(usize, usize)>,
+    pub(super) transfer: Option<(u64, Option<u64>)>,
     pub(super) result: Option<Result<&'static str, &'static str>>,
     pub(super) updated: bool,
 }
 
 impl Controller {
+    pub(super) fn advance(&mut self, step: Progress) {
+        self.transfer = None;
+        self.progress = Some(match step {
+            Progress::Download { received, total } => {
+                let expected = self
+                    .target
+                    .and_then(|(i, j)| self.catalog.as_ref()?.listing(i, j)?.1.package()?.bytes);
+                self.transfer = Some((received, expected.or(total)));
+                "market_downloading"
+            }
+            Progress::Verifying => "market_verifying",
+            Progress::Installing => "market_installing",
+        });
+    }
+
     pub(super) fn ensure_loaded(&mut self, root: &Path, data: &Path) {
         if self.catalog.is_none() {
             self.publish(Market::load(root, data))
@@ -45,6 +62,8 @@ impl Launcher {
         }
         let updating = matches!(&change, Change::Update);
         let mut installing = None;
+        self.market.target = None;
+        self.market.transfer = None;
         let message = match &change {
             Change::Add(_) | Change::Enable(..) | Change::Remove(_) => return,
             Change::Refresh(_) | Change::Update => "market_refreshed",
@@ -52,6 +71,7 @@ impl Launcher {
                 let Some((_, item)) = current.listing(*i, *j) else {
                     return;
                 };
+                self.market.target = Some((*i, *j));
                 if self.plugins.iter().any(|p| p.id == item.identity)
                     || self
                         .background
@@ -65,15 +85,26 @@ impl Launcher {
                     return;
                 }
                 installing = Some(item.identity.clone());
+                self.market.advance(
+                    if item
+                        .package()
+                        .is_some_and(|pkg| pkg.location.starts_with("https://"))
+                    {
+                        Progress::Download {
+                            received: 0,
+                            total: None,
+                        }
+                    } else {
+                        Progress::Verifying
+                    },
+                );
                 "market_installed"
             }
         };
         self.market.result = None;
-        self.market.progress = Some(if installing.is_some() {
-            "market_downloading"
-        } else {
-            "market_reading"
-        });
+        if installing.is_none() {
+            self.market.progress = Some("market_reading");
+        }
         cx.notify();
         cx.spawn(async move |view, cx| {
             let (tx, rx) = async_channel::unbounded();
@@ -84,14 +115,15 @@ impl Launcher {
             });
             while let Ok(stage) = rx.recv().await {
                 let _ = view.update(cx, |app, cx| {
-                    app.market.progress = Some(stage);
+                    app.market.advance(stage);
                     cx.notify();
                 });
             }
             let result = task.await;
             let _ = view.update(cx, |app, cx| {
                 app.market.progress = None;
-                app.market.result = Some(result.map(|next| {
+                app.market.transfer = None;
+                app.market.result = Some(result.and_then(|next| {
                     app.market.publish(next);
                     if updating {
                         app.market.updated = true;
@@ -106,11 +138,14 @@ impl Launcher {
                             app.update_policy(&id, policy, cx);
                         }
                         app.management_action(management::Action::Rescan, cx);
+                        if !app.plugins.iter().any(|p| p.id == id) {
+                            return Err("market_not_indexed");
+                        }
                         if id == keywake_catalog::CLIPBOARD {
                             app.request_panel(false, cx);
                         }
                     }
-                    message
+                    Ok(message)
                 }));
                 cx.notify();
             });

@@ -1,6 +1,6 @@
 use super::*;
 fn install(root: &Path, id: &str, hash: &str, bytes: &[u8]) -> Check {
-    super::stage_and_publish(root, id, hash, bytes, |_| Ok(()))
+    super::stage_and_publish(root, id, hash, bytes, || {}, |_| Ok(()))
 }
 use std::{
     fmt::Write as _,

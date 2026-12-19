@@ -81,10 +81,10 @@ pub(crate) async fn run(
         if phase == "1" {
             super::check_development(manager, app, root, cx).await;
         }
-        manager
+        let view = manager
             .update(cx, |root, w, cx| {
                 let catalog = app.read(cx).market.catalog.as_ref().unwrap();
-                assert_eq!(catalog.search("", None).len(), 6);
+                assert_eq!(catalog.search("", None).len(), BUNDLED_IDS.len());
                 snapshot(w, cx, "choice-market");
                 let root = root.downcast::<gpui_kit::base::Root>().ok().unwrap();
                 let view = root
@@ -95,15 +95,98 @@ pub(crate) async fn run(
                     .ok()
                     .unwrap();
                 view.update(cx, |m, cx| m.test_query("计算稿纸", w, cx));
+                view
             })
             .unwrap();
         wait().await;
         manager.update(cx, |_, w, cx| press("安装", w, cx)).unwrap();
         wait().await;
+        if phase == "1" && std::env::var_os("KEYWAKE_PUBLIC_TEST").is_none() {
+            let zip = root.join("market/packages/scratchpad.zip");
+            let data = fs::read(&zip).unwrap();
+            manager
+                .update(cx, |_, w, cx| {
+                    press("取消", w, cx);
+                    assert!(app.read(cx).market.progress.is_none());
+                    assert!(!root.join("plugins").join(BUNDLED).exists());
+                    // Render the UI for a synthetic partial transfer. Never access the network here.
+                    app.update(cx, |a, cx| {
+                        a.market.target = Some((0, 0));
+                        a.market.advance(keywake_market::Progress::Download {
+                            received: data.len() as u64 / 3,
+                            total: Some(data.len() as u64),
+                        });
+                        a.market_change(keywake_market::Change::Install(0, 0), cx);
+                        assert_eq!(a.market.progress, Some("market_downloading"));
+                        cx.notify();
+                    });
+                    w.resize(size(px(680.), px(480.)));
+                })
+                .unwrap();
+            wait().await;
+            manager
+                .update(cx, |_, w, cx| {
+                    snapshot(w, cx, "market-transfer");
+                    press("first-title", w, cx);
+                })
+                .unwrap();
+            wait().await;
+            manager
+                .update(cx, |_, w, cx| {
+                    assert!(view.read(cx).test_on_listing());
+                    let position = point(px(420.), px(270.));
+                    w.simulate_mouse_move(position, cx);
+                    w.dispatch_event(
+                        PlatformInput::Scroll(ScrollEvent {
+                            position,
+                            delta: ScrollDelta::Pixels(point(px(0.), px(-1200.))),
+                            ..Default::default()
+                        }),
+                        cx,
+                    );
+                })
+                .unwrap();
+            wait().await;
+            manager
+                .update(cx, |_, w, cx| {
+                    snapshot(w, cx, "market-transfer-detail");
+                    view.update(cx, |m, cx| m.test_page("discover", w, cx));
+                    app.update(cx, |a, cx| {
+                        a.market.target = None;
+                        a.market.progress = None;
+                        a.market.transfer = None;
+                        cx.notify();
+                    });
+                    w.resize(size(px(900.), px(690.)));
+                })
+                .unwrap();
+            fs::write(&zip, b"damaged test fixture").unwrap();
+            wait().await;
+            manager.update(cx, |_, w, cx| press("安装", w, cx)).unwrap();
+            wait().await;
+            manager
+                .update(cx, |_, w, cx| press("确认安装", w, cx))
+                .unwrap();
+            wait().await;
+            manager
+                .update(cx, |_, w, cx| {
+                    assert_eq!(app.read(cx).market.result, Some(Err("market_hash")));
+                    assert!(app.read(cx).plugins.is_empty());
+                    snapshot(w, cx, "market-failed");
+                    press("重试", w, cx);
+                })
+                .unwrap();
+            fs::write(&zip, data).unwrap();
+            wait().await;
+        }
         manager
             .update(cx, |_, w, cx| {
                 assert!(app.read(cx).plugins.is_empty());
                 press("确认安装", w, cx);
+                if phase == "1" && std::env::var_os("KEYWAKE_PUBLIC_TEST").is_none() {
+                    assert_eq!(app.read(cx).market.progress, Some("market_verifying"));
+                    snapshot(w, cx, "market-local-verify");
+                }
             })
             .unwrap();
         wait_for_market(window, app, "market_installed", cx).await;
@@ -111,6 +194,9 @@ pub(crate) async fn run(
             .update(cx, |_, w, cx| {
                 assert_eq!(app.read(cx).plugins.len(), 1);
                 assert!(app.read(cx).sessions().next().is_none());
+                if phase == "1" {
+                    snapshot(w, cx, "market-complete");
+                }
                 w.remove_window();
             })
             .unwrap();

@@ -1,7 +1,11 @@
 mod proxy;
 use super::{ADDRESS, LIMIT};
+use crate::Progress;
 use keywake_catalog::public_ip as public;
-use std::time::{Duration, Instant};
+use std::{
+    io::Read,
+    time::{Duration, Instant},
+};
 use ureq::{
     Agent, Body, Error,
     config::Config,
@@ -17,6 +21,7 @@ use ureq::{
 use url::Url;
 
 const NETWORK: &str = "market_network";
+const TIMEOUT: &str = "market_timeout";
 const REDIRECT: &str = "market_redirect";
 const HTTP: &str = "market_http";
 
@@ -103,18 +108,38 @@ fn config(proxy: Option<ureq::Proxy>) -> Config {
         .build()
 }
 
-pub(super) fn read(url: Url, limit: usize) -> Result<Vec<u8>, &'static str> {
+pub(super) fn read(
+    url: Url,
+    limit: usize,
+    progress: &dyn Fn(Progress),
+) -> Result<Vec<u8>, &'static str> {
     let now = Instant::now();
     let Some(p) = proxy::for_release(&url) else {
-        return download(public_agent(), url, limit, now + Duration::from_secs(30));
+        return download(
+            public_agent(),
+            url,
+            limit,
+            now + Duration::from_secs(30),
+            progress,
+        );
     };
     // Retry a dropped proxy connection once, using another validated address
     // when possible. Never fall back to direct access or retry bad packages.
     let deadline = now + Duration::from_secs(90);
     let cfg = config(Some(p));
-    match download(proxy::agent(cfg.clone(), 0), url.clone(), limit, deadline) {
-        Err(NETWORK) if Instant::now() < deadline => {
-            download(proxy::agent(cfg, 1), url, limit, deadline)
+    match download(
+        proxy::agent(cfg.clone(), 0),
+        url.clone(),
+        limit,
+        deadline,
+        progress,
+    ) {
+        Err(NETWORK | TIMEOUT) if Instant::now() < deadline => {
+            progress(Progress::Download {
+                received: 0,
+                total: None,
+            });
+            download(proxy::agent(cfg, 1), url, limit, deadline, progress)
         }
         result => result,
     }
@@ -125,8 +150,9 @@ fn download(
     url: Url,
     limit: usize,
     deadline: Instant,
+    progress: &dyn Fn(Progress),
 ) -> Result<Vec<u8>, &'static str> {
-    fetch(url, limit, |u| {
+    fetch_with_progress(url, limit, progress, |u| {
         let left = deadline
             .checked_duration_since(Instant::now())
             .ok_or(Error::Timeout(ureq::Timeout::Global))?;
@@ -139,13 +165,21 @@ fn download(
     })
 }
 
-fn fetch(
+fn connection_error(err: Error) -> &'static str {
+    match err {
+        Error::Timeout(_) => TIMEOUT,
+        _ => NETWORK,
+    }
+}
+
+fn fetch_with_progress(
     mut url: Url,
     limit: usize,
+    progress: &dyn Fn(Progress),
     mut get: impl FnMut(&Url) -> Result<Response<Body>, Error>,
 ) -> Result<Vec<u8>, &'static str> {
     for hop in 0..=3 {
-        let mut response = get(&url).map_err(|_| NETWORK)?;
+        let mut response = get(&url).map_err(connection_error)?;
         match response.status().as_u16() {
             301 | 302 | 303 | 307 | 308 if hop < 3 => {
                 let location = response
@@ -157,27 +191,46 @@ fn fetch(
             }
             300..=399 => return Err(REDIRECT),
             200 => {
-                if response
+                let total = response
                     .headers()
                     .get(CONTENT_LENGTH)
                     .and_then(|h| h.to_str().ok())
-                    .and_then(|s| s.parse::<u64>().ok())
-                    .is_some_and(|n| n > limit as u64)
-                {
+                    .and_then(|s| s.parse::<u64>().ok());
+                if total.is_some_and(|n| n > limit as u64) {
                     return Err(LIMIT);
                 }
-                return response
-                    .body_mut()
-                    .with_config()
-                    .limit(limit as u64)
-                    .read_to_vec()
-                    .map_err(|e| {
-                        if matches!(e, Error::BodyExceedsLimit(_)) {
-                            LIMIT
-                        } else {
-                            NETWORK
+                let mut body = response.body_mut().as_reader();
+                let mut bytes = Vec::new();
+                let mut buf = [0; 32 * 1024];
+                let mut last = None;
+                loop {
+                    let n = body
+                        .read(&mut buf)
+                        .map_err(|e| connection_error(e.into()))?;
+                    if n == 0 {
+                        if total.is_some_and(|n| n != bytes.len() as u64) {
+                            return Err(NETWORK);
                         }
-                    });
+                        if total.is_none() {
+                            progress(Progress::Download {
+                                received: bytes.len() as u64,
+                                total,
+                            });
+                        }
+                        return Ok(bytes);
+                    }
+                    if n > limit - bytes.len() {
+                        return Err(LIMIT);
+                    }
+                    bytes.extend_from_slice(&buf[..n]);
+                    let received = bytes.len() as u64;
+                    if last.is_none_or(|t: Instant| t.elapsed() >= Duration::from_millis(80))
+                        || total == Some(received)
+                    {
+                        progress(Progress::Download { received, total });
+                        last = Some(Instant::now());
+                    }
+                }
             }
             _ => return Err(HTTP),
         }
@@ -188,6 +241,47 @@ fn fetch(
 #[cfg(test)]
 mod tests {
     use super::*;
+    fn fetch(
+        url: Url,
+        limit: usize,
+        get: impl FnMut(&Url) -> Result<Response<Body>, Error>,
+    ) -> Result<Vec<u8>, &'static str> {
+        fetch_with_progress(url, limit, &|_| {}, get)
+    }
+
+    #[test]
+    fn streamed_bytes_precede_completion_and_timeout_has_its_own_message() {
+        let url = url("https://example.org/package.zip").unwrap();
+        let len = 98_304;
+        for total in [Some(len as u64), None] {
+            let reports = std::cell::RefCell::new(Vec::new());
+            let data =
+                fetch_with_progress(url.clone(), len, &|p| reports.borrow_mut().push(p), |_| {
+                    let mut r = Response::builder();
+                    if let Some(n) = total {
+                        r = r.header(CONTENT_LENGTH, n);
+                    }
+                    Ok(r.body(Body::builder().data(vec![1; len])).unwrap())
+                })
+                .unwrap();
+            assert_eq!(data.len(), len);
+            let reports = reports.into_inner();
+            assert!(
+                matches!(reports[0], Progress::Download {received, total:t} if received > 0 && received < len as u64 && t==total)
+            );
+            assert_eq!(
+                reports.last(),
+                Some(&Progress::Download {
+                    received: len as u64,
+                    total
+                })
+            );
+        }
+        assert_eq!(
+            fetch(url, len, |_| Err(Error::Timeout(ureq::Timeout::Global))),
+            Err("market_timeout")
+        );
+    }
     #[test]
     #[ignore = "network: downloads the published KeyWake scratchpad, never runs it"]
     fn published_archive() {
@@ -195,7 +289,7 @@ mod tests {
         let expected = std::env::var("KEYWAKE_TEST_SHA").unwrap();
         let target = url(&link).unwrap();
         assert!(proxy::for_release(&target).is_some(), "No local proxy");
-        let data = read(target, crate::store::PACKAGE_LIMIT).unwrap();
+        let data = read(target, crate::store::PACKAGE_LIMIT, &|_| {}).unwrap();
         assert!(crate::install::matches_sha(&data, &expected));
     }
 

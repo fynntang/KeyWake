@@ -28,26 +28,38 @@ pub(super) fn matches_sha(bytes: &[u8], hex: &str) -> bool {
             .all(|(i, byte)| u8::from_str_radix(&hex[2 * i..2 * i + 2], 16) == Ok(*byte))
 }
 
-pub(super) fn install(root: &Path, item: &crate::Listing, bytes: &[u8]) -> Check {
+pub(super) fn install(
+    root: &Path,
+    item: &crate::Listing,
+    bytes: &[u8],
+    installing: impl FnOnce(),
+) -> Check {
     let package = item.package().ok_or("market_platform")?;
-    stage_and_publish(root, &item.identity, &package.sha256, bytes, |plugin| {
-        if item.version != plugin.version
-            || item.author != plugin.author
-            || item.feedback != plugin.feedback
-        {
-            return Err(MANIFEST);
-        }
-        let manifest = plugin.path.parent().ok_or(MANIFEST)?.join("plugin.json");
-        for (file, expected) in [
-            (&manifest, &package.manifest_sha256),
-            (&plugin.path, &package.executable_sha256),
-        ] {
-            if !matches_sha(&fs::read(file).map_err(|_| MANIFEST)?, expected) {
-                return Err("market_hash");
+    stage_and_publish(
+        root,
+        &item.identity,
+        &package.sha256,
+        bytes,
+        installing,
+        |plugin| {
+            if item.version != plugin.version
+                || item.author != plugin.author
+                || item.feedback != plugin.feedback
+            {
+                return Err(MANIFEST);
             }
-        }
-        Ok(())
-    })
+            let manifest = plugin.path.parent().ok_or(MANIFEST)?.join("plugin.json");
+            for (file, expected) in [
+                (&manifest, &package.manifest_sha256),
+                (&plugin.path, &package.executable_sha256),
+            ] {
+                if !matches_sha(&fs::read(file).map_err(|_| MANIFEST)?, expected) {
+                    return Err("market_hash");
+                }
+            }
+            Ok(())
+        },
+    )
 }
 
 fn stage_and_publish(
@@ -55,6 +67,7 @@ fn stage_and_publish(
     identity: &str,
     expected_sha256: &str,
     bytes: &[u8],
+    installing: impl FnOnce(),
     verify: impl FnOnce(&keywake_catalog::Plugin) -> Check,
 ) -> Check {
     let [_, _, id] = segments(identity)?;
@@ -68,6 +81,7 @@ fn stage_and_publish(
     directory(root)?;
     let root = root.canonicalize().map_err(|_| WRITE)?;
     check_destination(&root, identity)?;
+    installing();
 
     let mut builder = tempfile::Builder::new();
     builder.prefix(".keywake-");

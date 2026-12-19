@@ -126,6 +126,9 @@ fn label_link(id: impl Into<ElementId>, label: &'static str) -> Stateful<Div> {
 
 pub(super) fn status(app: &Launcher) -> Div {
     let mut panel = div();
+    if app.market.target.is_some() {
+        return panel;
+    }
     if let Some(msg) = app.market.progress.map(Ok).or(app.market.result) {
         let (key, color) = match msg {
             Ok(k) => (k, 0x087d70),
@@ -142,6 +145,94 @@ pub(super) fn status(app: &Launcher) -> Div {
 }
 
 impl Management {
+    pub(super) fn install_status(&self, app: &Launcher) -> Option<Div> {
+        let (i, j) = app.market.target?;
+        let (_, item) = app.market.catalog.as_ref()?.listing(i, j)?;
+        let result = app.market.progress.map(Ok).or(app.market.result)?;
+        let (key, color) = match result {
+            Ok(k) => (k, 0x087d70),
+            Err(k) => (k, 0xa53c1e),
+        };
+        let mut message = text(app.lang, key).to_owned();
+        let mut fraction = None;
+        if let Some((bytes, total)) = app.market.transfer {
+            message.push_str(&format!("  {}", size_label(app.lang, Some(bytes))));
+            if let Some(len) = total.filter(|n| *n > 0 && *n >= bytes) {
+                message.push_str(&format!(
+                    " / {}   {}%",
+                    size_label(app.lang, total),
+                    bytes * 100 / len
+                ));
+                fraction = Some(bytes as f32 / len as f32);
+            }
+        }
+        Some(
+            div()
+                .flex_none()
+                .border_t_1()
+                .border_color(rgb(0xe5ebef))
+                .px(px(18.))
+                .py(px(10.))
+                .child(
+                    row()
+                        .child(ui::plugin_icon(listing_icon(app, i, j, item), 24.))
+                        .child(
+                            div()
+                                .min_w_0()
+                                .flex_1()
+                                .child(
+                                    div()
+                                        .truncate()
+                                        .font_weight(FontWeight::SEMIBOLD)
+                                        .text_size(px(14.))
+                                        .child(item.name.get(app.lang).to_owned()),
+                                )
+                                .child(muted().text_color(rgb(color)).child(message))
+                                .when_some(fraction, |d, f| {
+                                    d.child(
+                                        div()
+                                            .mt(px(5.))
+                                            .h(px(3.))
+                                            .bg(rgb(0xe5ebef))
+                                            .child(div().h_full().w(relative(f)).bg(rgb(color))),
+                                    )
+                                }),
+                        ),
+                ),
+        )
+    }
+
+    fn install_button(
+        &self,
+        app: &Launcher,
+        i: usize,
+        j: usize,
+        cx: &Context<Self>,
+    ) -> Stateful<Div> {
+        let busy = app.market.progress.is_some() || self.browse.packing;
+        let target = app.market.target == Some((i, j));
+        let label = match (target, app.market.progress, app.market.result) {
+            (true, Some(stage), _) => stage,
+            (true, None, Some(Err(_))) => "market_retry",
+            _ => "market_install",
+        };
+        action(
+            format!("install-{i}-{j}"),
+            text(app.lang, label),
+            true,
+            busy,
+        )
+        .when(target && busy, |b| b.opacity(1.))
+        .when(!busy, |b| {
+            b.tab_index(0)
+                .focus_visible(|s| s.underline())
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    this.page = Page::Confirm(i, j);
+                    cx.notify();
+                }))
+        })
+    }
+
     #[cfg(all(test, windows, feature = "window-tests"))]
     pub(crate) fn test_market_state(&self, cx: &App) -> (bool, String) {
         (
@@ -271,7 +362,6 @@ impl Management {
             item.package().and_then(|pkg| pkg.bytes)
         };
         let different = local.filter(|p| p.version != item.version);
-        let busy = app.market.progress.is_some();
         let button = if known {
             let id = item.identity.clone();
             action(
@@ -294,16 +384,7 @@ impl Management {
             .as_ref()
             .is_some_and(|m| m.available(i, j))
         {
-            action(format!("install-{i}-{j}"), t("market_install"), true, busy)
-                .when(!busy, |b| {
-                    b.tab_index(0)
-                        .focus_visible(|s| s.underline())
-                        .on_click(cx.listener(move |this, _, _, cx| {
-                            this.page = Page::Confirm(i, j);
-                            cx.notify();
-                        }))
-                })
-                .into_any_element()
+            self.install_button(app, i, j, cx).into_any_element()
         } else {
             muted().child(t("market_unavailable")).into_any_element()
         };

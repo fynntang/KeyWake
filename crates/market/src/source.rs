@@ -12,7 +12,7 @@ const PATH: &str = "market_path";
 const READ: &str = "market_read";
 const LIMIT: &str = "market_limits";
 
-fn https(input: &str) -> bool {
+pub(super) fn https(input: &str) -> bool {
     input
         .get(..8)
         .is_some_and(|s| s.eq_ignore_ascii_case("https://"))
@@ -48,8 +48,16 @@ pub fn resolve(index: &str, package: &str) -> Result<String, &'static str> {
 }
 
 pub fn read(location: &str, limit: usize) -> Result<Vec<u8>, &'static str> {
+    read_with_progress(location, limit, &|_| {})
+}
+
+pub(super) fn read_with_progress(
+    location: &str,
+    limit: usize,
+    progress: &dyn Fn(crate::Progress),
+) -> Result<Vec<u8>, &'static str> {
     if https(location) {
-        remote::read(remote::url(location)?, limit)
+        remote::read(remote::url(location)?, limit, progress)
     } else {
         local::read(Path::new(location), limit)
     }

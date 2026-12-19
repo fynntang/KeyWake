@@ -826,20 +826,36 @@ impl Render for Management {
                     .min_h_0()
                     .child(self.sidebar(app, cx))
                     .child(
-                        div().flex_1().min_w_0().h_full().bg(rgb(0xffffff)).child(
-                            div()
-                                .size_full()
-                                .px(px(if window.viewport_size().width < px(800.) {
-                                    16.
-                                } else {
-                                    26.
-                                }))
-                                .py(px(22.))
-                                .child(self.page_heading(app, status, cx))
-                                .child(content)
-                                .overflow_y_scrollbar()
-                                .id(page_id),
-                        ),
+                        div()
+                            .flex_1()
+                            .min_w_0()
+                            .h_full()
+                            .flex()
+                            .flex_col()
+                            .bg(rgb(0xffffff))
+                            .child(
+                                div()
+                                    .flex_1()
+                                    .min_h_0()
+                                    .w_full()
+                                    .px(px(if window.viewport_size().width < px(800.) {
+                                        16.
+                                    } else {
+                                        26.
+                                    }))
+                                    .py(px(22.))
+                                    .child(self.page_heading(app, status, cx))
+                                    .child(content)
+                                    .overflow_y_scrollbar()
+                                    .id(page_id),
+                            )
+                            .when(
+                                matches!(
+                                    self.page,
+                                    Page::Discover | Page::Listing(..) | Page::Overview
+                                ),
+                                |d| d.children(self.install_status(app)),
+                            ),
                     ),
             )
             .into_any_element()

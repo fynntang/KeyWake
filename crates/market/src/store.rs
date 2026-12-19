@@ -59,6 +59,13 @@ pub enum Change {
     Install(usize, usize),
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Progress {
+    Download { received: u64, total: Option<u64> },
+    Verifying,
+    Installing,
+}
+
 impl Market {
     /// No external catalog is loaded, even when the previous version left a cache.
     pub fn load(root: &Path, _data: &Path) -> Self {
@@ -173,14 +180,19 @@ impl Market {
             .is_some_and(|(_, item)| item.package().is_some())
     }
 
-    pub fn apply(self, change: Change, progress: impl Fn(&'static str)) -> Result<Self> {
-        self.apply_with(change, progress, source::read)
+    pub fn apply(self, change: Change, progress: impl Fn(Progress)) -> Result<Self> {
+        if !matches!(change, Change::Install(..)) {
+            return self.apply_with(change, progress, source::read);
+        }
+        self.apply_with(change, &progress, |location, limit| {
+            source::read_with_progress(location, limit, &progress)
+        })
     }
 
     fn apply_with(
         mut self,
         change: Change,
-        progress: impl Fn(&'static str),
+        progress: impl Fn(Progress),
         read: impl Fn(&str, usize) -> Result<Vec<u8>>,
     ) -> Result<Self> {
         let invalid = "market_address";
@@ -244,13 +256,18 @@ impl Market {
                 let (_, item) = self.listing(i, j).ok_or(invalid)?;
                 let package = item.package().ok_or("market_platform")?;
                 install::check_destination(&self.root, &item.identity)?;
-                progress("market_downloading");
+                if source::https(&package.location) {
+                    progress(Progress::Download {
+                        received: 0,
+                        total: package.bytes,
+                    });
+                }
                 let bytes = read(&package.location, PACKAGE_LIMIT)?;
-                progress("market_verifying");
+                progress(Progress::Verifying);
                 if package.bytes.is_some_and(|n| n != bytes.len() as u64) {
                     return Err("market_hash");
                 }
-                install::install(&self.root, item, &bytes)?;
+                install::install(&self.root, item, &bytes, || progress(Progress::Installing))?;
             }
             _ => return Err(invalid),
         }
