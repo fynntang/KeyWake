@@ -25,7 +25,7 @@
 
 | 字段 | 值 |
 | --- | --- |
-| `target` | 例如 `windows-x86_64` |
+| `target` | 例如 `x86_64-pc-windows-msvc` |
 | `url` | 严格使用 `packages/<owner>/<repo>/<id>/<version>/<target>.zip`，只支持相对路径 |
 | `bytes` | 最终 ZIP 的实际字节数，整数 |
 | `sha256` | 完整 ZIP 文件的 SHA-256 |
@@ -130,10 +130,10 @@ Get-Content -Raw target/review-hello/alice.tools.hello.json
 
 | 系统与进程架构 | Rust 编译目标示例 | 索引 `packages[].target` 与清单 `platforms` 值 | ZIP 根目录程序 |
 | --- | --- | --- | --- |
-| Windows x64 | `x86_64-pc-windows-msvc` | `windows-x86_64` | `hello.exe` |
-| Windows ARM64 | `aarch64-pc-windows-msvc` | `windows-aarch64` | `hello.exe` |
-| Windows x86（32 位） | `i686-pc-windows-msvc` | `windows-x86` | `hello.exe` |
-| macOS Intel | `x86_64-apple-darwin` | `macos-x86_64` | `hello` |
-| macOS Apple 芯片 | `aarch64-apple-darwin` | `macos-aarch64` | `hello` |
-| Linux x64 | `x86_64-unknown-linux-gnu` | `linux-x86_64` | `hello` |
-| Linux ARM64 | `aarch64-unknown-linux-gnu` | `linux-aarch64` | `hello` |
+| Windows x64 | `x86_64-pc-windows-msvc` | `x86_64-pc-windows-msvc` | `hello.exe` |
+| Windows ARM64 | `aarch64-pc-windows-msvc` | `aarch64-pc-windows-msvc` | `hello.exe` |
+| Windows x86（32 位） | `i686-pc-windows-msvc` | `i686-pc-windows-msvc` | `hello.exe` |
+| macOS Intel | `x86_64-apple-darwin` | `x86_64-apple-darwin` | `hello` |
+| macOS Apple 芯片 | `aarch64-apple-darwin` | `aarch64-apple-darwin` | `hello` |
+| Linux x64 | `x86_64-unknown-linux-gnu` | `x86_64-unknown-linux-gnu` | `hello` |
+| Linux ARM64 | `aarch64-unknown-linux-gnu` | `aarch64-unknown-linux-gnu` | `hello` |

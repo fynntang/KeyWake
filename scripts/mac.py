@@ -60,8 +60,7 @@ def pack_plugin(source, binary, archive, target, version):
 
 def build(args, tmp):
     version, target, out = args.version, args.target, args.out.resolve()
-    triple, suffix = inc.TARGETS[target]
-    arch = "arm64" if suffix == "arm64" else "x86_64"
+    arch = "arm64" if target.startswith("aarch64-") else "x86_64"
     check(platform.system() == "Darwin" and platform.machine() == arch, "use matching native Mac runner")
     check(re.fullmatch(r"0\.0\.0-alpha\.[0-9]{14}", version), "invalid version")
     check(tomllib.loads(Path("launcher/Cargo.toml").read_text())["package"]["version"] == version,
@@ -82,8 +81,8 @@ def build(args, tmp):
     index["plugins"] = [p for p in index["plugins"] if p["id"] in IDS]
     check(len(index["plugins"]) == len(IDS) and {p["id"] for p in index["plugins"]} == IDS,
           "missing macOS listing")
-    cargo = ["cargo", "build", "--locked", "--release", "--target", triple]
-    release = Path(os.environ.get("CARGO_TARGET_DIR", "target")) / triple / "release"
+    cargo = ["cargo", "build", "--locked", "--release", "--target", target]
+    release = Path(os.environ.get("CARGO_TARGET_DIR", "target")) / target / "release"
     os.environ["MACOSX_DEPLOYMENT_TARGET"] = "12.0"
     os.environ["CARGO_ENCODED_RUSTFLAGS"] = "\x1f".join([
         f"--remap-path-prefix={Path.home()}=/builder", f"--remap-path-prefix={inc.ROOT}=/keywake"
@@ -119,7 +118,7 @@ def build(args, tmp):
             shutil.copy(release / name, binary)
             native(binary, arch)
             sign(binary)
-            archive = out / f"KeyWake-Plugin-{name}-macos-{suffix}.zip"
+            archive = out / f"KeyWake-Plugin-{name}-{target}.zip"
             pkg, size = pack_plugin(folder, binary, archive, target, version)
             item.update(packages=[pkg], bundled_bytes=size)
 
@@ -150,13 +149,13 @@ def build(args, tmp):
     (contents / "Info.plist").write_bytes(plistlib.dumps(info))
     sign(app)
     check(version in run(executable, "--version"), "unexpected launcher version")
-    portable = out / f"KeyWake-Portable-macos-{suffix}.zip"
+    portable = out / f"KeyWake-Portable-{target}.zip"
     run("ditto", "-c", "-k", "--keepParent", "--norsrc", app, portable)
     with zipfile.ZipFile(portable) as z:
         check(z.read("KeyWake.app/Contents/Resources/market/index.json") == data, "wrong portable index")
         check(z.getinfo("KeyWake.app/Contents/MacOS/KeyWake").external_attr >> 16 & 0o111,
               "portable executable mode missing")
-    setup = out / f"KeyWake-Setup-macos-{suffix}.pkg"
+    setup = out / f"KeyWake-Setup-{target}.pkg"
     run("pkgbuild", "--component", app, "--install-location", "/Applications",
         "--identifier", BUNDLE, "--version", info["CFBundleVersion"], setup)
     expanded = tmp / "expanded"
@@ -168,7 +167,7 @@ def build(args, tmp):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--target", choices=["macos-x86_64", "macos-aarch64"], required=True)
+    parser.add_argument("--target", choices=["x86_64-apple-darwin", "aarch64-apple-darwin"], required=True)
     parser.add_argument("--version", required=True)
     parser.add_argument("--plan", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)

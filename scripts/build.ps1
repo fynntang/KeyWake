@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('windows-x86_64','windows-aarch64',IgnoreCase=$false)][string]$Target = 'windows-x86_64',
+    [ValidateSet('x86_64-pc-windows-msvc','aarch64-pc-windows-msvc',IgnoreCase=$false)][string]$Target = 'x86_64-pc-windows-msvc',
     [string]$Plan,
     [string]$ReviewDirectory,
     [ValidatePattern('^[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)*$')]
@@ -13,7 +13,6 @@ $ErrorActionPreference = 'Stop'
 
 $root = Split-Path -Parent $PSScriptRoot
 $config = & "$PSScriptRoot/read-build-plan.ps1" $Plan $Target $ReleaseBase
-$arch = $config.Arch
 $previousDigests = $env:KEYWAKE_SYSTEM_SHA
 $previousIndex = $env:KEYWAKE_INDEX_SHA
 if ($ReviewDirectory) { $ReviewDirectory = (Resolve-Path -LiteralPath $ReviewDirectory).ProviderPath }
@@ -34,16 +33,15 @@ try {
         $env:CARGO_TARGET_DIR = Join-Path $root 'target/alpha-build'
         $env:CARGO_ENCODED_RUSTFLAGS = ("--remap-path-prefix=$env:USERPROFILE=/builder","--remap-path-prefix=$PWD=/keywake","--remap-path-prefix=$($env:USERPROFILE.Replace('\','/'))=/builder",'-Ctarget-feature=+crt-static') -join [char]31
     }
-    if ($ReleaseBase -or $arch -eq 'arm64') {
-        $triple = $config.Triple
-        $cargoArgs += '--target', $triple
-        $release = Join-Path $env:CARGO_TARGET_DIR "$triple/release"
+    if ($ReleaseBase -or $Target -eq 'aarch64-pc-windows-msvc') {
+        $cargoArgs += '--target', $Target
+        $release = Join-Path $env:CARGO_TARGET_DIR "$Target/release"
     } else {
         $release = Join-Path $env:CARGO_TARGET_DIR 'release'
     }
     $index=Get-Content -Raw -LiteralPath 'marketplaces/index.json' -Encoding UTF8 | ConvertFrom-Json
     $sources = @(Get-Item -LiteralPath 'plugins/scratchpad','plugins/todo','plugins/markdown','plugins/clipboard','plugins/polyglot','plugins/structured-data')
-    if ((Test-Path -LiteralPath $bundle) -or (Test-Path -LiteralPath "$bundle-$arch.zip")) {
+    if ((Test-Path -LiteralPath $bundle) -or (Test-Path -LiteralPath "$bundle-$Target.zip")) {
         throw "Use a fresh -BundleName. Refusing to overwrite $bundle or its ZIP"
     }
     if ($index.plugins.Count -ne $sources.Count -or (Compare-Object $sources.Name $index.plugins.id -CaseSensitive)) {
@@ -93,7 +91,7 @@ try {
             }
             continue
         }
-        $asset = if ($ReleaseBase) { "KeyWake-Plugin-$id-windows-$arch.zip" } else { "$id.zip" }
+        $asset = if ($ReleaseBase) { "KeyWake-Plugin-$id-$Target.zip" } else { "$id.zip" }
         $archive = Join-Path $packages $asset
         $bytes = [long]0
         $zip = [IO.Compression.ZipFile]::Open($archive, 'Create')

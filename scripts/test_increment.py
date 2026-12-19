@@ -5,7 +5,7 @@ from pathlib import Path
 
 import increment as inc
 
-TARGET = "windows-x86_64"
+TARGET = "x86_64-pc-windows-msvc"
 
 
 class Increment(unittest.TestCase):
@@ -30,7 +30,7 @@ class Increment(unittest.TestCase):
                 record = dict(owner="fynntang", repo="keywake", id=name, version="1")
                 path = folder / "plugin.json"
                 path.write_text(json.dumps(record))
-                package = dict(target=TARGET, url=inc.RELEASE + f"v0.0.0-alpha.20261219132301/{name}.zip",
+                package = dict(target=TARGET, url=inc.RELEASE + f"v0.0.1/KeyWake-Plugin-{name}-{TARGET}.zip",
                                sha256="a"*64, executable_sha256="b"*64, bytes=200,
                                manifest_sha256=inc.digest(path.read_bytes()))
                 plugins.append(dict(record, platforms=[TARGET], packages=[package], bundled_bytes=400))
@@ -57,16 +57,16 @@ class Increment(unittest.TestCase):
         self.assertFalse(self.run_plan()["reuse"])
 
     def test_new_target(self):
-        for target in inc.TARGETS.keys() - {TARGET}:
+        for target in set(inc.TARGETS) - {TARGET}:
             self.assertFalse(self.run_plan(target)["reuse"])
 
     def test_pinned_asset(self):
         old = self.old["plugins"][0]
         p = old["packages"][0]
-        p["url"] = inc.RELEASE + "v0.0.1/KeyWake-Plugin-todo-windows-x64.zip"
+        p["url"] = inc.RELEASE + "v0.0.1/KeyWake-Plugin-todo-x86_64-pc-windows-msvc.zip"
         self.assertEqual(self.run_plan()["reuse"]["todo"], p)
         for obj, key, bad in [(old, "owner", "other"), (old, "version", "2"),
-                              (p, "bytes", -1), (p, "target", "windows-aarch64"),
+                              (p, "bytes", -1), (p, "target", "aarch64-pc-windows-msvc"),
                               (p, "url", p["url"] + "?other"), (p, "sha256", ""),
                               (p, "executable_sha256", "bad"), (p, "manifest_sha256", "a"*64)]:
             good = obj[key]

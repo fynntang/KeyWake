@@ -8,10 +8,8 @@ import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-TARGETS = {"macos-x86_64": ("x86_64-apple-darwin", "x64"),
-           "macos-aarch64": ("aarch64-apple-darwin", "arm64"),
-           "windows-x86_64": ("x86_64-pc-windows-msvc", "x64"),
-           "windows-aarch64": ("aarch64-pc-windows-msvc", "arm64")}
+TARGETS = ("x86_64-pc-windows-msvc", "aarch64-pc-windows-msvc",
+           "x86_64-apple-darwin", "aarch64-apple-darwin")
 # Bump when build.ps1 changes the plugin payload or compilation rules.
 FORMAT = "1:release:exe,plugin.json,assets/icon.png,locales/{zh,en}.json"
 RELEASE = "https://github.com/fynntang/KeyWake/releases/download/"
@@ -104,11 +102,9 @@ def reuse_entry(previous, item, target, signature, manifest_hash):
     for size in (package["bytes"], old["bundled_bytes"]):
         if type(size) is not int or not 0 < size <= 64 * 1024 * 1024:
             return None
-    os_name = target.split("-")[0]
-    asset = f"KeyWake-Plugin-{plugin}-{os_name}-{TARGETS[target][1]}.zip"
+    asset = f"KeyWake-Plugin-{plugin}-{target}.zip"
     url = package["url"]
-    legacy = target == "windows-x86_64" and url == RELEASE + f"v0.0.0-alpha.20261219132301/{plugin}.zip"
-    if not legacy and not re.fullmatch(re.escape(RELEASE) + r"v[0-9]+\.[0-9]+\.[0-9]+(?:-alpha\.[0-9]{14})?/" + re.escape(asset), url):
+    if not re.fullmatch(re.escape(RELEASE) + r"v[0-9]+\.[0-9]+\.[0-9]+(?:-alpha\.[0-9]{14})?/" + re.escape(asset), url):
         return None
     return package, old["bundled_bytes"]
 
@@ -121,7 +117,7 @@ def plan(root, target, metadata, baseline):
         plugin = item["id"]
         if (item["owner"], item["repo"]) != ("fynntang", "keywake") or not re.fullmatch("[a-z0-9-]+", plugin):
             raise ValueError("unexpected official identity")
-        if target.startswith("macos-") and plugin not in {"scratchpad", "todo", "markdown", "structured-data"}:
+        if target.endswith("-apple-darwin") and plugin not in {"scratchpad", "todo", "markdown", "structured-data"}:
             continue
         folder = root / "plugins" / plugin
         path = folder / "plugin.json"
@@ -144,6 +140,6 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     meta = subprocess.check_output(["cargo", "metadata", "--format-version", "1", "--locked",
-                                    "--filter-platform", TARGETS[args.target][0]], cwd=ROOT)
+                                    "--filter-platform", args.target], cwd=ROOT)
     result = plan(ROOT, args.target, json.loads(meta), load(args.baseline) if args.baseline else {})
     args.output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", "utf-8")

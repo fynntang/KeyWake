@@ -6,7 +6,7 @@ using namespace System.Reflection.PortableExecutable
 # All archives are read as streams. No extraction and no executable is run.
 [CmdletBinding()]
 param(
-    [ValidateSet('windows-x86_64','windows-aarch64',IgnoreCase=$false)][string]$Target = 'windows-x86_64',
+    [ValidateSet('x86_64-pc-windows-msvc','aarch64-pc-windows-msvc',IgnoreCase=$false)][string]$Target = 'x86_64-pc-windows-msvc',
     [string]$Plan,
     [ValidatePattern('^[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)*$')][string]$BundleName = 'KeyWake-Local',
     [string]$ReviewDirectory,
@@ -18,17 +18,16 @@ Set-StrictMode -Version Latest
 $root = Split-Path -Parent $PSScriptRoot
 $bundle = Join-Path $root "target/$BundleName"
 $config = & "$PSScriptRoot/read-build-plan.ps1" $Plan $Target $ReleaseBase
-$arch = $config.Arch
-$machine = if ($arch -eq 'arm64') { [Machine]::Arm64 } else { [Machine]::Amd64 }
-$release = if ($ReleaseBase) { "$root/target/alpha-build/$($config.Triple)/release" }
-    elseif ($arch -eq 'arm64') { "$root/target/$($config.Triple)/release" } else { "$root/target/release" }
-$outer = "$bundle-$arch.zip"
+$machine = if ($Target -eq 'aarch64-pc-windows-msvc') { [Machine]::Arm64 } else { [Machine]::Amd64 }
+$release = if ($ReleaseBase) { "$root/target/alpha-build/$Target/release" }
+    elseif ($Target -eq 'aarch64-pc-windows-msvc') { "$root/target/$Target/release" } else { "$root/target/release" }
+$outer = "$bundle-$Target.zip"
 $ids = 'scratchpad', 'todo', 'markdown', 'clipboard', 'polyglot', 'structured-data'
 $files = [Dictionary[string,object]]::new([StringComparer]::Ordinal)
 $packages = "$bundle/market/packages"
 $prefix = ''
 if ($ReleaseBase) {
-    $outer = "$bundle-assets/KeyWake-Portable-windows-$arch.zip"
+    $outer = "$bundle-assets/KeyWake-Portable-$Target.zip"
     $packages = "$bundle-packages"
     $prefix = $ReleaseBase.TrimEnd('/') + '/'
 }
@@ -41,7 +40,21 @@ function Assert-TargetImage([string]$Path) {
             $pe = $reader.PEHeaders
             if (-not $pe.IsExe -or $pe.IsDll -or $pe.CoffHeader.Machine -ne $machine -or
                 $pe.PEHeader.Magic -ne [PEMagic]::PE32Plus) {
-                throw "Expected $arch PE executable in $Path"
+                throw "Expected $Target PE executable in $Path"
+            }
+            if ($ReleaseBase) {
+                $imports = $pe.PEHeader.ImportTableDirectory
+                $table = $reader.GetSectionData($imports.RelativeVirtualAddress).GetReader()
+                for ($offset = 12; $offset -lt $imports.Size; $offset += 20) {
+                    $table.Offset = $offset
+                    $rva = $table.ReadInt32()
+                    if (!$rva) { break }
+                    $dll = $reader.GetSectionData($rva).GetReader()
+                    $name = $dll.ReadUTF8([Math]::Min(256,$dll.Length)).Split([char]0)[0]
+                    if ($name -match '^(VCRUNTIME|MSVCP[0-9]|WebView2Loader)') {
+                        throw "Unbundled runtime dependency in $Path ($name)"
+                    }
+                }
             }
         } finally { $reader.Dispose() }
     } finally { $stream.Dispose() }
@@ -149,7 +162,7 @@ foreach ($id in $ids) {
         })
         $bytes += $inner[$name].Bytes
     }
-    $asset = if ($ReleaseBase) { "KeyWake-Plugin-$id-windows-$arch.zip" } else { "$id.zip" }
+    $asset = if ($ReleaseBase) { "KeyWake-Plugin-$id-$Target.zip" } else { "$id.zip" }
     $url = "packages/$asset"
     $archive = Join-Path $packages $asset
     if (!$ReleaseBase) { Add-BundleFile "market/$url" }
@@ -208,5 +221,5 @@ foreach ($name in $actual) {
 }
 if ($actual.Count -ne $files.Count) { throw 'Missing files in bundle' }
 Assert-Archive $outer $files
-Write-Output "OK  $($files.Count) files, 0 preinstalled plugins, $archiveCount verified plugin ZIPs, $($config.Reuse.Count) reused entries, $arch launcher"
+Write-Output "OK  $($files.Count) files, 0 preinstalled plugins, $archiveCount verified plugin ZIPs, $($config.Reuse.Count) reused entries, $Target launcher"
 Write-Output "$([IO.Path]::GetFileName($outer))  $((Get-Item -LiteralPath $outer).Length) bytes  SHA256 $((Get-FileHash -LiteralPath $outer -Algorithm SHA256).Hash)"

@@ -4,7 +4,7 @@ param(
     [Parameter(Mandatory)][string]$Bundle,
     [Parameter(Mandatory)][string]$Output,
     [Parameter(Mandatory)][ValidatePattern('^0\.0\.0-alpha\.\d{14}$')][string]$Version,
-    [ValidateSet('windows-x86_64','windows-aarch64')][string]$Target = 'windows-x86_64'
+    [ValidateSet('x86_64-pc-windows-msvc','aarch64-pc-windows-msvc',IgnoreCase=$false)][string]$Target = 'x86_64-pc-windows-msvc'
 )
 $ErrorActionPreference = 'Stop'
 $Bundle = (Resolve-Path -LiteralPath $Bundle).Path
@@ -15,7 +15,7 @@ if ((Test-Path -LiteralPath $Output) -or [IO.Path]::GetExtension($Output) -ne '.
 $stamp = [datetime]::ParseExact($Version.Split('.')[-1], 'yyyyMMddHHmmss', [cultureinfo]::InvariantCulture)
 $seconds = [uint32]($stamp - [datetime]::new(2020,1,1)).TotalSeconds
 $msiVersion = '{0}.{1}.{2}' -f ($seconds -shr 24), (($seconds -shr 16) -band 255), ($seconds -band 65535)
-if ($Target -eq 'windows-aarch64') {
+if ($Target -eq 'aarch64-pc-windows-msvc') {
     $platform = 'arm64'
     $upgrade = '9672520F-730E-4810-9811-0B29F22F87D2'
     $name = 'KeyWake ARM64'

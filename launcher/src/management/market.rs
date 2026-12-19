@@ -388,15 +388,5 @@ fn listing_icon<'a>(app: &'a Launcher, i: usize, j: usize, item: &'a Listing) ->
 }
 
 fn current_target() -> String {
-    let id = keywake_market::platform();
-    match id.as_str() {
-        "windows-x86_64" => "Windows x64".into(),
-        "windows-x86" => "Windows x86 (32-bit)".into(),
-        "windows-aarch64" => "Windows ARM64".into(),
-        "macos-aarch64" => "macOS ARM64".into(),
-        "macos-x86_64" => "macOS x64".into(),
-        "linux-x86_64" => "Linux x64".into(),
-        "linux-aarch64" => "Linux ARM64".into(),
-        _ => id,
-    }
+    keywake_market::platform()
 }

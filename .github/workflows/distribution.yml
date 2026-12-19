@@ -11,15 +11,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {runner: windows-latest, target: windows-x86_64, triple: x86_64-pc-windows-msvc}
-          - {runner: windows-11-arm, target: windows-aarch64, triple: aarch64-pc-windows-msvc}
-          - {runner: macos-15-intel, target: macos-x86_64, triple: x86_64-apple-darwin}
-          - {runner: macos-15, target: macos-aarch64, triple: aarch64-apple-darwin}
+          - {runner: windows-latest, target: x86_64-pc-windows-msvc}
+          - {runner: windows-11-arm, target: aarch64-pc-windows-msvc}
+          - {runner: macos-15-intel, target: x86_64-apple-darwin}
+          - {runner: macos-15, target: aarch64-apple-darwin}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 65
     env:
       TARGET: ${{ matrix.target }}
-      TRIPLE: ${{ matrix.triple }}
     steps:
       - name: Check out exact public commit
         shell: bash
@@ -34,7 +33,7 @@ jobs:
         run: |
           rustup toolchain install stable --profile minimal
           rustup default stable
-          rustc -vV | grep -Fx "host: $TRIPLE"
+          rustc -vV | grep -Fx "host: $TARGET"
       - uses: Swatinem/rust-cache@v2
         with:
           key: ${{ matrix.target }}
@@ -64,4 +63,24 @@ jobs:
         with:
           name: ${{ matrix.target }}
           path: target/dist/
+          if-no-files-found: error
+  aggregate:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Use the same source as all four runners
+        run: |
+          git clone --depth=1 --single-branch --branch "$GITHUB_REF_NAME" https://github.com/fynntang/KeyWake.git .
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/download-artifact@v4
+        with:
+          path: target/downloads
+      - run: |
+          python3 -B scripts/test_aggregate.py
+          python3 -B scripts/aggregate.py target/downloads target/publish
+          cd target/publish && sha256sum -c SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KeyWake-release
+          path: target/publish/
           if-no-files-found: error

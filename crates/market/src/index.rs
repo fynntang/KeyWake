@@ -8,7 +8,7 @@ const INVALID: &str = "market_index";
 /// The launcher and its plugins share the target of this build, including
 /// when the process is running under OS emulation on a different CPU.
 pub fn platform() -> String {
-    format!("{}-{}", std::env::consts::OS, std::env::consts::ARCH)
+    env!("KEYWAKE_TARGET").to_owned()
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]

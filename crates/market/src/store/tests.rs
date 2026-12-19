@@ -128,7 +128,7 @@ fn official_https_packages_need_an_explicit_install_and_fail_cleanly() {
 }
 
 #[test]
-#[ignore = "requires the split Windows build for this CPU in KEYWAKE_RELEASE_TEST"]
+#[ignore = "requires the split build for this Rust target in KEYWAKE_RELEASE_TEST"]
 fn install_split_release_with_mock_downloads() {
     let bundle = std::env::var("KEYWAKE_RELEASE_TEST").unwrap();
     let root = Path::new(&bundle);
@@ -147,12 +147,7 @@ fn install_split_release_with_mock_downloads() {
     for (source, item) in hits {
         let entry = market.listing(source, item).unwrap().1;
         let target = dir.path().join("plugins").join(&entry.identity);
-        let arch = match platform().as_str() {
-            "windows-x86_64" => "x64",
-            "windows-aarch64" => "arm64",
-            other => panic!("not a supported Windows release: {other}"),
-        };
-        let file = format!("KeyWake-Plugin-{}-windows-{arch}.zip", entry.id);
+        let file = format!("KeyWake-Plugin-{}-{}.zip", entry.id, platform());
         let calls = std::cell::Cell::new(0);
         market = market
             .apply_with(
@@ -180,15 +175,19 @@ fn install_split_release_with_mock_downloads() {
 
 #[test]
 fn package_selection_and_search_match_exact_process_targets_without_renumbering() {
+    assert_eq!(platform(), env!("KEYWAKE_TARGET"));
     let dir = fixture();
     let targets = [
-        "windows-x86_64",
-        "windows-aarch64",
-        "windows-x86",
-        "macos-x86_64",
-        "macos-aarch64",
-        "linux-x86_64",
-        "linux-aarch64",
+        "x86_64-pc-windows-msvc",
+        "aarch64-pc-windows-msvc",
+        "i686-pc-windows-msvc",
+        "x86_64-apple-darwin",
+        "aarch64-apple-darwin",
+        "x86_64-unknown-linux-gnu",
+        "aarch64-unknown-linux-gnu",
+        "x86_64-pc-windows-gnu",
+        "x86_64-unknown-linux-musl",
+        "i686-unknown-linux-gnu",
     ];
     let mut index = catalog("跨平台");
     let mut all = index["plugins"][0].clone();
@@ -241,13 +240,13 @@ fn package_selection_and_search_match_exact_process_targets_without_renumbering(
             assert_eq!(listing.package().unwrap().url, selected.url);
         }
     }
-    for target in ["windows-x64", "linux-x86", "windows", "macos-arm64"] {
+    for target in ["windows-x86_64", "linux-x86", "windows", "macos-arm64"] {
         assert!(market.search_for("", Some(0), target).is_empty());
     }
     // Official snapshots preserve all packages, not only the one used on load.
     let reloaded = load(&dir);
     assert_eq!(
-        reloaded.search_for("", Some(0), "windows-x86"),
+        reloaded.search_for("", Some(0), "i686-pc-windows-msvc"),
         [(0, 1), (0, 4)]
     );
 }

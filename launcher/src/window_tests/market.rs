@@ -80,7 +80,7 @@ pub(super) fn prepare(root: &Path) {
     for (owner, id) in EXAMPLES {
         for file in [
             format!("market/assets/{id}.png"),
-            format!("market/packages/{id}/0.1.0/windows-x86_64.zip"),
+            format!("market/packages/{id}/0.1.0/x86_64-pc-windows-msvc.zip"),
         ] {
             let dst = root.join(&file);
             fs::create_dir_all(dst.parent().unwrap()).unwrap();

@@ -46,7 +46,7 @@ def parse(event):
     prefix = f"{homepage}/releases/download/v{version}/"
     require(download.startswith(prefix) and re.fullmatch(
         r"[a-zA-Z0-9][a-zA-Z0-9_.-]{0,120}\.zip", download[len(prefix):]), "Invalid asset URL")
-    require(target == "windows-x86_64", "Unsupported submission target")
+    require(target == "x86_64-pc-windows-msvc", "Unsupported submission target")
     require(re.fullmatch(r"[1-9][0-9]{0,7}", size) and int(size) <= 64 * 1024**2, "Invalid size")
     for digest in (archive, executable, manifest):
         require(re.fullmatch("[a-f0-9]{64}", digest), "Invalid SHA-256")

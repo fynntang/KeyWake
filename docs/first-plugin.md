@@ -100,7 +100,7 @@ dev-plugins/local/my-tool/my-tool/
 
 ### 本地开发时的平台检查
 
-本机复制的 `plugin.json` 可用 `"platforms": ["windows-x86_64"]` 声明 Windows x64。标识使用轻唤当前进程的操作系统和 CPU 架构，例如 `windows-x86` 对应 32 位 Windows 进程，另有 `macos-aarch64`、`linux-x86_64`。请按实际构建目标填写。即使省略此字段，轻唤也会检查程序格式和当前架构。若平台不匹配或程序无效，扫描会提示问题，程序不会运行。请换成匹配的可执行文件，再按 **F5**。市场索引另外要求 `platforms` 和对应的 `packages[].target`。
+本机复制的 `plugin.json` 可用 `"platforms": ["x86_64-pc-windows-msvc"]` 声明 Windows x64。标识使用轻唤当前进程的操作系统和 CPU 架构，例如 `i686-pc-windows-msvc` 对应 32 位 Windows 进程，另有 `aarch64-apple-darwin`、`x86_64-unknown-linux-gnu`。请按实际构建目标填写。即使省略此字段，轻唤也会检查程序格式和当前架构。若平台不匹配或程序无效，扫描会提示问题，程序不会运行。请换成匹配的可执行文件，再按 **F5**。市场索引另外要求 `platforms` 和对应的 `packages[].target`。
 
 ## 3. 换成自己的功能
 

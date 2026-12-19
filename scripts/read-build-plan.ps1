@@ -1,11 +1,7 @@
 # Plans come from the trusted release workflow. Reused ZIPs stay on their original release.
 param([string]$Path, [string]$Target, [string]$ReleaseBase)
 $ErrorActionPreference = 'Stop'
-$arm = $Target -ceq 'windows-aarch64'
-$arch = if ($arm) { 'arm64' } else { 'x64' }
 $result = @{
-    Arch = $arch
-    Triple = $Target.Substring('windows-'.Length) + '-pc-windows-msvc'
     Reuse = @{}
     Sizes = @{}
 }
@@ -23,11 +19,10 @@ foreach ($id in $plan.reuse.Keys) {
         $package.manifest_sha256 -cne (Get-FileHash -LiteralPath "$PSScriptRoot/../plugins/$id/plugin.json").Hash.ToLowerInvariant()) {
         throw "Invalid reuse record or changed manifest: $id"
     }
-    $file = "KeyWake-Plugin-$id-windows-$arch.zip"
+    $file = "KeyWake-Plugin-$id-$Target.zip"
     $base = 'https://github.com/fynntang/KeyWake/releases/download'
-    $legacy = !$arm -and $package.url -ceq "$base/v0.0.0-alpha.20261219132301/$id.zip"
     $pattern = '^' + [regex]::Escape($base) + '/v[0-9]+\.[0-9]+\.[0-9]+(?:-alpha\.[0-9]{14})?/' + [regex]::Escape($file) + '\z'
-    if (!$legacy -and $package.url -cnotmatch $pattern) { throw "Invalid prior release URL for $id" }
+    if ($package.url -cnotmatch $pattern) { throw "Invalid prior release URL for $id" }
     $result.Reuse[$id] = $package
     if ($plan.Contains('bundled_bytes') -and $plan.bundled_bytes[$id] -gt 0) {
         $result.Sizes[$id] = $plan.bundled_bytes[$id]

@@ -1,0 +1,33 @@
+# 四目标打包与增量发行
+
+在 Actions 中手动运行 **KeyWake distribution**。发布分支的验证推送也会触发同一工作流。构建任务只有读取权限，不会自动创建标签或发布。四个原生构建必须全部通过，汇总才产生 `KeyWake-release`。不混用不同提交的附件。各目标共用 `launcher/Cargo.toml` 的版本，更新时同步 Cargo.lock、launcher/keywake.rc 和 README，使用一次性本机时间戳 `0.0.0-alpha.YYYYMMDDHHmmss`。
+
+| 设备 | Rust TARGET（索引标识与附件后缀） |
+|---|---|
+| Windows x64 | x86_64-pc-windows-msvc |
+| Windows ARM64 | aarch64-pc-windows-msvc |
+| macOS（Apple 芯片） | aarch64-apple-darwin |
+| macOS（Intel 处理器） | x86_64-apple-darwin |
+
+下载时选择 KeyWake-Setup 或 KeyWake-Portable。Mac 用户可在  → 关于本机查看芯片或处理器。Windows 面向当前用户，使用 WiX 生成 MSI，静态链接 VC 运行库，仍需 Windows 系统 ICU 等组件。翻译依赖 WebView2，历史记录依赖系统认证，因此两款仅在 Windows 提供。Mac 包含四款其余插件的目录信息，使用系统工具生成 .app、ZIP 与 .pkg。安装目录为 /Applications，运行时插件和用户配置位于 ~/Library/Application Support/KeyWake。Mac 不具备 Developer ID 签名或公证，系统可能阻止安装或运行。Windows 未做 Authenticode 签名。
+
+## 可信基线
+
+1. 没有基线时完整打包。首版没有发布输入指纹，且 Windows 静态运行库规则已变，本轮需要完整构建。仅由维护者核对上次通过的工作流、版本标签、附件校验清单与实际发布内容，将其 `baseline.json` 审核后纳入仓库 `marketplaces/baseline.json`。不得采用未审核投稿或同次生成的基线跳过构建。
+2. 计划脚本按目标比较插件自身资源、清单、非开发依赖闭包、解析出的版本与包校验值、共享库和构建配置。改变归档格式或编译规则时同步修改 `scripts/increment.py` 的 FORMAT。缺失目标、无效指纹、版本或链接不合规均不可作为复用依据。旧版固定下载地址按原样保留。
+3. **只修改启动器** 时，输入不变的插件继续引用原 URL 与三份 SHA-256，构建主程序及市场元数据即可。**只修改待办** 时，每个支持它的目标重打待办；改 SDK 时重打依赖该 SDK 的插件。启动器嵌入本目标完整索引的指纹，因此市场变动也需重新生成主包。公开 index.json 汇总所有目标，不能拿它替换主包内的目标索引。
+4. 核对 `KeyWake-release` 的 SHA256SUMS.txt、主包版本和平台，检查保留的旧链接。合入 main 后确认源码树一致，手动选择预发布，标题和标签都只写 `v<版本>`。将 [说明模板](release-template.md) 的 @BASE@ 替换为 `https://github.com/fynntang/KeyWake/releases/download/v<版本>`，一次上传汇总附件。不要覆盖或移除旧版本。
+
+## 本机验证
+
+在仓库根目录使用 Python 3.11+ 与 PowerShell 7.3+，用新输出目录。已核验基线才加 --baseline 参数。
+
+```powershell
+New-Item -ItemType Directory -Force target | Out-Null
+python -B scripts/increment.py --target x86_64-pc-windows-msvc --output target/plan.json
+./scripts/windows-dist.ps1 -Target x86_64-pc-windows-msvc -Plan target/plan.json -Output target/dist
+python -B scripts/test_increment.py
+python -B scripts/test_aggregate.py
+```
+
+未发布候选的 GitHub URL 尚不可用。离线开发请使用不传 ReleaseBase 的构建命令。Windows 保留原发布的官方地址检查、指纹校验和受限本地代理支持，不需要修改系统配置。
