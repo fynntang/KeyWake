@@ -17,4 +17,4 @@
 
 轻唤不预装插件，需要时可在插件市场安装计算稿纸、待办或 Markdown 笔记。
 
-[隐私与权限](docs/usage.md#插件权限) · [升级与数据](docs/usage.md#设置和升级) · [开发插件](docs/first-plugin.md) · [提交插件](docs/submission.md) · [许可证](LICENSE)
+[隐私与权限](docs/settings.md#插件权限) · [升级与数据](docs/settings.md#设置和升级) · [全部指南](docs/README.md) · [开发第一个插件](docs/first-plugin.md) · [提交插件](docs/submission.md) · [许可证](LICENSE)

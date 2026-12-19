@@ -137,8 +137,7 @@ try {
     if ($index.plugins.Count -gt 256 -or (Get-Item "$market/index.json").Length -gt 512KB) { throw 'Index exceeds runtime limits' }
     if (!$config.BuildHost) { return }
     Copy-Item -LiteralPath 'LICENSE' -Destination $bundle
-    $instructions = (Get-Content -LiteralPath 'docs/usage.md' -Raw -Encoding UTF8).Split('## 从源码构建')[0]
-    Set-Content -LiteralPath (Join-Path $bundle '使用说明.txt') -Value $instructions -Encoding UTF8
+    Copy-Item -LiteralPath 'docs/usage.md' -Destination (Join-Path $bundle '使用说明.txt')
     $env:KEYWAKE_INDEX_SHA = (Get-FileHash -LiteralPath "$market/index.json" -Algorithm SHA256).Hash.ToLowerInvariant()
     $env:KEYWAKE_SYSTEM_SHA = $digests -join ','
     $panel = $index.plugins | Where-Object { $_.id -ceq 'clipboard' -and $_.owner -ceq 'fynntang' -and $_.repo -ceq 'keywake' }

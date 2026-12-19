@@ -238,8 +238,14 @@ mod tests {
         );
         let readme = fs::read_to_string(dir.join("README.md")).unwrap();
         let location = "dev-plugins/local/my-tool/my-tool";
-        assert!(readme.contains(&format!("Join-Path $app '{location}'")));
-        assert!(readme.contains("data/dev-plugins/dev-local/my-tool/my-tool/"));
+        assert!(readme.contains("this.0 += 1"));
+        assert!(readme.contains("target/release/my-tool.exe"));
+        assert!(readme.contains("chmod +x target/run/my-tool/my-tool"));
+        for lang in [Lang::Zh, Lang::En] {
+            let strings = keywake_i18n::embedded_messages!();
+            let hint = strings.get(lang, "created").replace("{id}", "my-tool");
+            assert!(hint.contains("target/run/my-tool") && !hint.contains("plugins/local"));
+        }
         assert!(!readme.contains("{id}"));
         let installed = base.join(location);
         fs::create_dir_all(installed.join("locales")).unwrap();

@@ -4,7 +4,7 @@
 
 KeyWake is a desktop launcher for Windows and macOS. Press a shortcut and type part of a name to open an app or find a file or folder.
 
-**[Download KeyWake](https://github.com/fynntang/KeyWake/releases)** · [User guide (Chinese)](docs/usage.md) · [Report an issue](https://github.com/fynntang/KeyWake/issues)
+**[Download KeyWake](https://github.com/fynntang/KeyWake/releases)** · [User guide](docs/usage.en.md) · [Report an issue](https://github.com/fynntang/KeyWake/issues)
 
 Choose **Setup** for the installer or **Portable** for the ZIP that matches your computer. This is an alpha release. The Windows packages are unsigned. The Mac app has no Developer ID signature or Apple notarization. Follow your operating system’s security prompts.
 
@@ -17,6 +17,6 @@ Start KeyWake, then press **Ctrl + Alt + K** on Windows or **Control + Option + 
 
 KeyWake starts with no plugins installed. Add a calculation scratchpad, a to-do list, or Markdown notes from the plugin marketplace when you need them.
 
-Guides in Chinese · [Privacy and permissions](docs/usage.md#插件权限) · [Upgrades and data](docs/usage.md#设置和升级) · [Build a plugin](docs/first-plugin.md) · [Submit a plugin](docs/submission.md)
+[Privacy and permissions](docs/usage.en.md#privacy) · [Upgrades and data](docs/usage.en.md#upgrades-and-data) · [Build your first plugin](docs/first-plugin.en.md) · [Submit a plugin (Chinese)](docs/submission.md)
 
 [License](LICENSE)
