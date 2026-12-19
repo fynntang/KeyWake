@@ -167,20 +167,21 @@ pub(super) fn call(name: &str, mut args: Vec<Val>, sheet: &mut Sheet<'_>) -> Res
                 };
                 return Val::text(text, budget);
             }
-            "upper" | "lower" | "length" | "base64" | "unbase64" => {
+            "LEN" | "len" | "length" => {
+                let length = match value {
+                    Val::Text(text) => text.chars().count(),
+                    Val::Num(n) => number::display(n).chars().count(),
+                    _ => return Err(Error::Domain),
+                };
+                return number::limited(Num::from_integer(length.into()), budget).map(Val::Num);
+            }
+            "upper" | "lower" | "base64" | "unbase64" => {
                 let Val::Text(text) = value else {
                     return Err(Error::Domain);
                 };
                 let text = match name {
                     "upper" => text.to_uppercase(),
                     "lower" => text.to_lowercase(),
-                    "length" => {
-                        return number::limited(
-                            Num::from_integer(text.chars().count().into()),
-                            budget,
-                        )
-                        .map(Val::Num);
-                    }
                     "base64" => STANDARD.encode(text),
                     _ => String::from_utf8(STANDARD.decode(text).map_err(|_| Error::Domain)?)
                         .map_err(|_| Error::Domain)?,

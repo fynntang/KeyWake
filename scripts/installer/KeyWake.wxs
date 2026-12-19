@@ -31,7 +31,7 @@
               <Directory Id="Assets" Name="assets">
                 <Component Id="Icons" Guid="71195fc6-25d0-4818-84ab-abe05a9f$(var.GuidSuffix)">
                   <RegistryValue Root="HKCU" Key="Software\KeyWake\Installer\$(var.Platform)" Name="Icons" Type="string" Value="$(var.Version)" KeyPath="yes" />
-                  <?foreach id in clipboard;markdown;polyglot;scratchpad;structured-data;todo?>
+                  <?foreach id in clipboard;markdown;polyglot;scratchpad;screenshot;structured-data;todo?>
                   <File Source="$(var.Bundle)\market\assets\$(var.id).png" />
                   <?endforeach?>
                   <RemoveFolder Id="AssetsFolder" On="uninstall" />

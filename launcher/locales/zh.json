@@ -1,4 +1,10 @@
 {
+  "no_match": "没有找到匹配结果",
+  "terminal_open": "打开终端",
+  "terminal_long": "无法完整显示命令，请加宽窗口或缩短命令后再运行",
+  "terminal_run": "在终端运行",
+  "terminal_invalid": "命令仅限单行，不能含控制字符或超过 4096 字节",
+  "terminal_failed": "无法打开终端，请检查普通用户权限和终端访问许可",
   "launch_actions": "按名称搜索应用、插件和文件，打开路径或网址。",
   "content_types": "可接收内容",
   "english_input": "英文文本",

@@ -1,5 +1,5 @@
 [workspace]
-members = ["launcher", "sdk", "crates/*", "plugins/scratchpad", "plugins/scratchpad/calc", "plugins/scratchpad/history", "plugins/todo", "plugins/todo/core", "plugins/markdown", "plugins/markdown/core", "plugins/clipboard", "plugins/clipboard/core", "plugins/polyglot", "plugins/structured-data", "plugins/structured-data/core", "examples/hello"]
+members = ["launcher", "sdk", "crates/*", "plugins/screenshot", "plugins/scratchpad", "plugins/scratchpad/calc", "plugins/scratchpad/history", "plugins/todo", "plugins/todo/core", "plugins/markdown", "plugins/markdown/core", "plugins/clipboard", "plugins/clipboard/core", "plugins/polyglot", "plugins/structured-data", "plugins/structured-data/core", "examples/hello"]
 resolver = "3"
 
 [workspace.dependencies]

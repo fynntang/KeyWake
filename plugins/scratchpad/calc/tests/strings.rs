@@ -140,3 +140,19 @@ fn text_expansion_is_bounded_and_invalidates_an_oversized_assignment() {
     assert_eq!(rows[16], None);
     assert_eq!(rows[17], value("2"));
 }
+
+#[test]
+fn length_counts_unicode_and_formatted_numbers() {
+    examples(&[
+        ("LEN(12345)", "5"),
+        (r#"LEN("0012")"#, "4"),
+        (r#"LEN("轻唤🙂")"#, "3"),
+        ("LEN(12+3)", "2"),
+        (r#"LEN("")"#, "0"),
+        ("len(-12.30)", "5"),
+        ("length('abc')", "3"),
+        ("length(0012)", "2"),
+        ("2**3", "8"),
+        ("2^3", "1"),
+    ]);
+}

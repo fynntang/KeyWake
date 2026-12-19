@@ -145,6 +145,13 @@ impl Launcher {
                                             return false;
                                         };
                                         weak.update(cx, |a, cx| {
+                                            if a.content.text.is_none()
+                                                && keywake_location_platform::terminal::reject_paste(a.terminal(cx).is_some(), &text)
+                                            {
+                                                a.status = Some("terminal_invalid");
+                                                cx.notify();
+                                                return true;
+                                            }
                                             if !a.home_visible(cx) {
                                                 return false;
                                             }
@@ -155,6 +162,9 @@ impl Launcher {
                                     .appearance(false)
                                     .aria_label(label)
                                     .px(px(TEXT_INSET))
+                                    // The default 32px input reserves 8px on each side vertically.
+                                    .h(px(42.))
+                                    .line_height(px(26.))
                                     .text_size(px(18.)),
                             ),
                     ),

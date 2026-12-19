@@ -29,7 +29,7 @@
 | macOS（Apple 芯片） | `aarch64-apple-darwin` | PKG |
 | macOS（Intel 处理器） | `x86_64-apple-darwin` | PKG |
 
-四个目标都有便携 ZIP。Windows 含六款可选插件，macOS 暂不分发剪贴板和聚合翻译。系统权限、图形交互和真实站点仍需实机测试。Windows 版未做 Authenticode 签名，Mac 版未做 Developer ID 签名或 Apple 公证。
+四个目标都有便携 ZIP。Windows 提供七款可选插件，macOS 暂不分发截图、剪贴板和聚合翻译。系统权限、图形交互和真实站点仍需实机测试。Windows 版未做 Authenticode 签名，Mac 版未做 Developer ID 签名或 Apple 公证。
 
 检查四个原生任务和 `aggregate` 都成功，确认 `KeyWake-release` 工件只含本次需上传的文件。检查完整市场目录 `index.json`、下次复用的 `baseline.json` 和 `SHA256SUMS.txt`。校验清单不含自身。若只有元数据，没有程序变化，不要打发布标签。
 

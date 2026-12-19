@@ -149,6 +149,7 @@ def build(args, tmp):
                 CFBundleExecutable="KeyWake", CFBundleIconFile="KeyWake.icns",
                 CFBundleShortVersionString=version.split("-")[0], CFBundleVersion=version.split(".")[-1],
                 LSMinimumSystemVersion=os.environ["MACOSX_DEPLOYMENT_TARGET"],
+                NSAppleEventsUsageDescription="KeyWake opens Terminal to run a command only when you confirm it in the launcher.",
                 NSHighResolutionCapable=True, NSPrincipalClass="NSApplication")
     (contents / "Info.plist").write_bytes(plistlib.dumps(info))
     sign(app)

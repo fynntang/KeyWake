@@ -1,7 +1,7 @@
 {
   "title": "计算稿纸",
   "config_error": "无法保存结果栏设置",
-  "placeholder": "试试 (32 + 8) / 2、sqrt(81) 或 #2h > #m",
+  "placeholder": "一行一笔，试试 (32 + 8) / 2 或 200 * 15%",
   "new": "新建",
   "domain": "参数或类型不适用",
   "unit_year": "年",
@@ -52,5 +52,19 @@
   "auto_entry": "自动保存",
   "snapshot": "快照",
   "rows": "{count} 行",
-  "blank_lines": "空白行"
+  "blank_lines": "空白行",
+  "examples": "示例",
+  "try_hint": "点选示例追加到稿纸末尾，可撤销",
+  "everyday": "日常计算",
+  "arithmetic": "四则运算",
+  "discount": "算百分比",
+  "variables": "改动单价，自动重算",
+  "continuation": "减号后有空格，接着减",
+  "negative": "减号后无空格，写负数",
+  "more": "更多用法",
+  "science": "乘方 2³ = 8",
+  "programmer": "程序员 · 十六进制",
+  "matrix": "矩阵 · 行列式",
+  "length": "字符数 · 保留前导零",
+  "variable_sample": "单价 = 128\n数量 = 3\n单价 * 数量"
 }

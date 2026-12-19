@@ -22,7 +22,7 @@ use windows_sys::{
     core::{GUID, w},
 };
 
-fn system_dir() -> Option<PathBuf> {
+pub(super) fn system_dir() -> Option<PathBuf> {
     let mut buf = [0; 32768];
     let len = unsafe { GetSystemDirectoryW(buf.as_mut_ptr(), buf.len() as u32) } as usize;
     (len > 0 && len < buf.len()).then(|| PathBuf::from(OsString::from_wide(&buf[..len])))

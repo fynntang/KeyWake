@@ -1,8 +1,10 @@
 //! A real settings window and a private copy of the offline bundle.
 //! Both local publishers package the same trusted, locally built test program.
 use super::*;
+mod capture;
 pub(super) mod choice;
 pub(super) mod grants;
+mod search_input;
 use keywake_catalog::{BUNDLED, BUNDLED_IDS, Destination, Policy, Preferences};
 use keywake_i18n::Language;
 use keywake_market::Market;
@@ -45,10 +47,12 @@ pub(super) fn prepare(root: &Path) {
     verify_desktop();
     let official = std::env::var("KEYWAKE_TEST_MARKET").as_deref() == Ok("official");
     let published = official && std::env::var("KEYWAKE_PUBLIC_TEST").as_deref() == Ok("1");
+    let test_bundle =
+        std::env::var("KEYWAKE_TEST_BUNDLE").unwrap_or_else(|_| "KeyWake-Local".into());
     let folder = if published {
         "public-download"
     } else if official {
-        "KeyWake-Local"
+        &test_bundle
     } else {
         "KeyWake-ChoiceReview"
     };

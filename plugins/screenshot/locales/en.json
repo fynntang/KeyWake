@@ -1,0 +1,23 @@
+{
+  "title": "Screenshot",
+  "select": "Drag to select   ·   Esc to cancel",
+  "copy": "Copy",
+  "pin": "Pin",
+  "scroll": "Scroll",
+  "cancel": "Cancel",
+  "unstable": "Uncertain overlap. Kept last image.",
+  "limit": "Image limit reached. Capture stopped.",
+  "active": "Scroll down slowly inside the region",
+  "stopped": "Window changed. Capture stopped.",
+  "space": "Select a smaller area to leave room for preview",
+  "failed": "Could not capture. Check display and permission.",
+  "busy": "Clipboard busy. Try again.",
+  "small": "Select an area at least 48 pixels tall",
+  "box": "Rectangle",
+  "freehand": "Freehand",
+  "polygon": "Polygon",
+  "draw": "Drag to draw, release to close   ·   Scroll requires a rectangle   ·   Esc cancels",
+  "vertices": "Click corners, then the first point to close   ·   Scroll requires a rectangle   ·   Esc cancels",
+  "invalid": "Draw a larger shape",
+  "complex": "Too many vertices. Draw again."
+}

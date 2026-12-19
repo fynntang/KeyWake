@@ -11,9 +11,9 @@ BEGIN
     BLOCK "040904B0"
     BEGIN
       VALUE "FileDescription", "KeyWake"
-      VALUE "FileVersion", "0.0.0-alpha.20261219172646"
+      VALUE "FileVersion", "0.0.0-alpha.20261219180528"
       VALUE "ProductName", "KeyWake"
-      VALUE "ProductVersion", "0.0.0-alpha.20261219172646"
+      VALUE "ProductVersion", "0.0.0-alpha.20261219180528"
       VALUE "OriginalFilename", "KeyWake.exe"
     END
   END

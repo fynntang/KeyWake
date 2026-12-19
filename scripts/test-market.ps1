@@ -1,6 +1,7 @@
 #requires -Version 7.3
 # pwsh -NoProfile -File scripts/test-market.ps1 -Stage official   # or final for KeyWake-ChoiceReview
 # pwsh -NoProfile -File scripts/test-market.ps1 -Hosted
+# pwsh -NoProfile -File scripts/test-market.ps1 -SearchInput
 # A desktop separates windows and focus. The clipboard belongs to the window
 # station, so both fixed tests must continue to avoid clipboard operations.
 [CmdletBinding(DefaultParameterSetName = 'Market')]
@@ -8,7 +9,9 @@ param(
     [Parameter(ParameterSetName = 'Market')]
     [ValidateSet('official', 'final', IgnoreCase = $false)][string]$Stage = 'official',
     [Parameter(ParameterSetName = 'Market')][switch]$Published,
+    [Parameter(ParameterSetName = 'Market')][ValidatePattern('^KeyWake-[A-Za-z0-9_-]+$')][string]$BundleName = 'KeyWake-Local',
     [Parameter(Mandatory, ParameterSetName = 'Hosted')][switch]$Hosted,
+    [Parameter(Mandatory, ParameterSetName = 'Input')][switch]$SearchInput,
     [Parameter(Mandatory, ParameterSetName = 'Plugin')]
     [ValidateSet('todo','markdown','clipboard','polyglot','structured-data',IgnoreCase=$false)][string]$Plugin
 )
@@ -65,10 +68,11 @@ public static class KeyWakeMarketDesktop {
     [DllImport("kernel32")]
     static extern bool CloseHandle(IntPtr handle);
 
-    public static uint Run(string root, string executable, string log, bool hosted, string plugin) {
+    public static uint Run(string root, string executable, string log, bool hosted, string plugin, bool searchInput) {
         string args = hosted
             ? @"-NoProfile -NonInteractive -File plugins\scratchpad\tests\hosted.ps1 -PluginDir target\" + Environment.GetEnvironmentVariable("KEYWAKE_PRIVATE_DESKTOP")
             : "test --release --offline --locked --workspace --features window-tests --bin KeyWake --message-format short -- launcher_smoke --ignored --nocapture --test-threads=1";
+        if (searchInput) args = args.Replace("launcher_smoke", "search_input_smoke");
         if (!String.IsNullOrEmpty(plugin)) {
             if (plugin!="todo" && plugin!="markdown" && plugin!="clipboard" && plugin!="polyglot" && plugin!="structured-data") throw new ArgumentException();
             args = "test --release --offline --locked --workspace --features window-tests --bin " + plugin +
@@ -125,12 +129,16 @@ if ($Hosted) {
 }
 $hashes = @()
 $pin = [NullString]::Value
-if (-not $Hosted -and -not $Plugin) {
+if ($SearchInput) {
+    & rustc --edition 2024 scripts/capture-probe.rs -o "$target/capture-probe.exe"
+    if ($LASTEXITCODE) { throw 'Capture IPC fixture failed' }
+    $log = Join-Path $target 'isolated-input-test.log'
+} elseif (-not $Hosted -and -not $Plugin) {
     & rustc --edition 2024 scripts/find-probe.rs -o "$target/find-probe.exe"
     if ($LASTEXITCODE) { throw "Probe failed" }
     & cargo build --target-dir $target --workspace --features window-tests --release --offline --locked --example panel-fixture --example source-fixture --example permission_probe --example permission
     if ($LASTEXITCODE) {throw "No clipboard fixture"}
-    $bundle = if ($Stage -eq 'final') { 'KeyWake-ChoiceReview' } else { 'KeyWake-Local' }
+    $bundle = if ($Stage -eq 'final') { 'KeyWake-ChoiceReview' } else { $BundleName }
     if ($Published) {
         if ($Stage -ne 'official') { throw 'Only official builds can be tested online' }
         $bundle = 'public-download'
@@ -152,7 +160,7 @@ if (-not $Hosted -and -not $Plugin) {
         if ((Get-FileHash $file).Hash -ne (Get-FileHash "$target/$publishedBundle/market/index.json").Hash) { throw 'Wrong public index' }
     }
     $pin = (Get-FileHash -LiteralPath "$target/$bundle/market/index.json").Hash.ToLowerInvariant()
-    if (!$Published) { foreach ($id in 'scratchpad','todo','markdown','clipboard','polyglot','structured-data') {
+    if (!$Published) { foreach ($id in 'scratchpad','todo','markdown','clipboard','polyglot','structured-data','screenshot') {
         $hash = (Get-FileHash -LiteralPath "$target/$bundle/market/packages/$id.zip" -Algorithm SHA256).Hash.ToLowerInvariant()
         $hashes += "$id=$hash"
     }}
@@ -165,6 +173,7 @@ $vars = @{
     KEYWAKE_LANG = 'zh'
     KEYWAKE_TEST_EDGES = [NullString]::Value
     KEYWAKE_TEST_MARKET = $Stage
+    KEYWAKE_TEST_BUNDLE = $BundleName
     KEYWAKE_PUBLIC_TEST = if ($Published) { '1' } else { [NullString]::Value }
     KEYWAKE_PRIVATE_DESKTOP = 'KeyWake-Tests-' + [guid]::NewGuid().ToString('N')
 }
@@ -181,14 +190,14 @@ try {
         [Environment]::SetEnvironmentVariable($key, $vars[$key])
     }
     Write-Host "KeyWake $Stage  $log"
-    $rounds = if (!$Plugin -and !$Hosted -and $Stage -eq 'official') {3} else {1}
+    $rounds = if (!$Plugin -and !$Hosted -and !$SearchInput -and $Stage -eq 'official') {3} else {1}
     for ($round=1; $round -le $rounds; $round++) {
     if ($rounds -gt 1) {
         $env:KEYWAKE_EMPTY_PHASE="$round"
         $log=Join-Path $target "choice-cold-$round.log"
         Write-Host $log
     }
-    $code = [KeyWakeMarketDesktop]::Run($root, $executable, $log, $Hosted.IsPresent, $Plugin)
+    $code = [KeyWakeMarketDesktop]::Run($root, $executable, $log, $Hosted.IsPresent, $Plugin, $SearchInput.IsPresent)
     if ($code -ne 0) { throw "Test exited with code $code. See $log" }
     if (-not $Hosted -and -not (Select-String -LiteralPath $log -SimpleMatch 'test result: ok. 1 passed' -Quiet)) {
         throw "Expected smoke test to pass once. See $log"

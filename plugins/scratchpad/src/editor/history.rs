@@ -99,9 +99,14 @@ impl Editor {
         let Some(entry) = records.entries().get(index) else {
             return;
         };
+        let text = entry.text.clone();
+        self.append_block(&text, w, cx);
+    }
+
+    pub(super) fn append_block(&mut self, text: &str, w: &mut Window, cx: &mut Context<Self>) {
         // A single undoable edit at the end, independent of the previous selection.
         self.input.update(cx, |input, cx| {
-            let suffix = append_text(&input.value(), &entry.text);
+            let suffix = append_text(&input.value(), text);
             let end = input.text().len();
             input.set_selected_range(end..end, cx);
             input.insert(suffix, w, cx);

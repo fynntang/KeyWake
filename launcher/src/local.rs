@@ -236,7 +236,7 @@ impl Launcher {
         self.clicked = false;
         let state = self.search.read(cx);
         let q = state.value().trim().to_owned();
-        if q.is_empty() {
+        if q.is_empty() || self.terminal(cx).is_some() {
             return;
         }
         if self.active.is_some()

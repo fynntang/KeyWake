@@ -4235,7 +4235,7 @@ dependencies = [
 
 [[package]]
 name = "keywake"
-version = "0.0.0-alpha.20261219172646"
+version = "0.0.0-alpha.20261219180528"
 dependencies = [
  "async-channel",
  "embed-resource",
@@ -7043,7 +7043,7 @@ checksum = "94143f37725109f92c262ed2cf5e59bce7498c01bcc1502d7b9afe439a4e9f49"
 
 [[package]]
 name = "scratchpad"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "gpui-kit",
  "keywake-sdk",
@@ -7075,6 +7075,17 @@ dependencies = [
  "serde",
  "serde_json",
  "tempfile",
+]
+
+[[package]]
+name = "screenshot"
+version = "0.1.0"
+dependencies = [
+ "keywake-i18n",
+ "keywake-protocol",
+ "png",
+ "windows-sys 0.61.2",
+ "zeno",
 ]
 
 [[package]]

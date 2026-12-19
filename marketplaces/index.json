@@ -9,7 +9,7 @@
       "id": "scratchpad",
       "owner": "fynntang",
       "repo": "keywake",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "name": {
         "zh": "计算稿纸",
         "en": "Math Scratchpad"
@@ -47,6 +47,13 @@
         "page": "https://github.com/fynntang/KeyWake/issues"
       },
       "releases": [
+        {
+          "version": "0.2.0",
+          "changes": {
+            "zh": "新增可撤销的分类示例和 LEN 长度计算。点选「乘方 2³ = 8」插入 2**3，^ 仍表示按位异或。",
+            "en": "Try examples by category, undo insertions and count characters with LEN. The power example inserts 2**3 for 2³ = 8. ^ still means bitwise XOR."
+          }
+        },
         {
           "version": "0.1.0",
           "changes": {
@@ -338,6 +345,56 @@
           "changes": {
             "zh": "支持本地打开、折叠、JSON 路径筛选和压缩转义、配置清理、XML 互转、Go / Java / TypeScript 类型生成。",
             "en": "Open and fold local text, project and escape JSON, clean configuration files, convert XML and generate Go, Java and TypeScript declarations."
+          }
+        }
+      ]
+    },
+    {
+      "id": "screenshot",
+      "owner": "fynntang",
+      "repo": "keywake",
+      "version": "0.1.0",
+      "name": {
+        "zh": "截图",
+        "en": "Screenshot"
+      },
+      "description": {
+        "zh": "拖选当前屏幕的一块区域，复制、贴在桌面，或向下滚动拼成长图。",
+        "en": "Select part of your screen to copy, pin above other windows or stitch while scrolling down."
+      },
+      "keywords": [
+        "截图",
+        "截屏",
+        "贴图",
+        "滚动截图",
+        "screenshot",
+        "capture",
+        "pin image",
+        "scrolling screenshot",
+        "长图",
+        "屏幕截图",
+        "jietu",
+        "screen",
+        "snip",
+        "scroll"
+      ],
+      "author": "KeyWake",
+      "icon": "assets/screenshot.png",
+      "homepage": "https://github.com/fynntang/KeyWake",
+      "platforms": [
+        "x86_64-pc-windows-msvc",
+        "aarch64-pc-windows-msvc"
+      ],
+      "packages": [],
+      "feedback": {
+        "page": "https://github.com/fynntang/KeyWake/issues"
+      },
+      "releases": [
+        {
+          "version": "0.1.0",
+          "changes": {
+            "zh": "支持选区复制、跨屏贴图和手动滚动拼接。",
+            "en": "Copy a region, drag pinned images between displays and stitch scrolling captures."
           }
         }
       ]

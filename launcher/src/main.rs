@@ -1,6 +1,8 @@
 #![cfg_attr(target_os = "windows", windows_subsystem = "windows")]
 
 mod access;
+#[cfg(windows)]
+mod capture;
 mod content;
 mod desktop;
 mod drag;
@@ -158,6 +160,7 @@ struct Launcher {
     background: Vec<Attached>,
     detached: Vec<Attached>,
     status: Option<&'static str>,
+    terminal_pending: bool,
     active: Option<Attached>,
     generation: u64,
 }
@@ -250,7 +253,11 @@ impl Launcher {
                     if this.search.read(cx).is_composing() {
                         return;
                     }
-                    this.activate_result(w, cx);
+                    if let Some(command) = this.terminal(cx) {
+                        this.run_terminal(command, w, cx);
+                    } else {
+                        this.activate_result(w, cx);
+                    }
                 }
                 _ => {}
             },
@@ -308,6 +315,7 @@ impl Launcher {
             expanded: [false; 3],
             scroll: ScrollHandle::new(),
             status: (error || load_error).then_some("storage_error"),
+            terminal_pending: false,
             active: None,
             generation: 0,
         };

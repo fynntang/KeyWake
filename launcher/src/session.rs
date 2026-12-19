@@ -89,6 +89,11 @@ impl Launcher {
             return;
         }
         self.status = None;
+        #[cfg(windows)]
+        if plugin.id == crate::capture::ID {
+            self.open_capture(plugin, 0, w, cx);
+            return;
+        }
         if plugin.builtin_panel() && self.panel_revoked && self.first_dialog.is_none() {
             self.reset_query(w, cx);
             self.resume_panel = true;
@@ -228,7 +233,7 @@ impl Launcher {
         self.present(w, cx);
     }
 
-    fn start(
+    pub(super) fn start(
         &mut self,
         plugin: Plugin,
         w: &mut Window,

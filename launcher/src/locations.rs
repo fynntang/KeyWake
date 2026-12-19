@@ -48,7 +48,7 @@ impl Search {
 
 impl Launcher {
     pub(super) fn result_count(&self, cx: &App) -> usize {
-        if self.url(cx).is_some() {
+        if self.terminal(cx).is_some() || self.url(cx).is_some() {
             return 1;
         }
         if self.content.text.is_some() {

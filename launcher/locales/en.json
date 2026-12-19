@@ -1,4 +1,10 @@
 {
+  "no_match": "No matching results",
+  "terminal_open": "Open Terminal",
+  "terminal_long": "Cannot show the full command. Widen the window or shorten the command to run it.",
+  "terminal_run": "Run in Terminal",
+  "terminal_invalid": "Use a single line up to 4096 bytes with no control characters",
+  "terminal_failed": "Check terminal access and run KeyWake without elevated privileges",
   "launch_actions": "Search apps, plugins and files by name, open paths and web links.",
   "content_types": "Accepts",
   "english_input": "English text",

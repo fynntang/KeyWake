@@ -40,12 +40,12 @@ try {
         $release = Join-Path $env:CARGO_TARGET_DIR 'release'
     }
     $index=Get-Content -Raw -LiteralPath 'marketplaces/index.json' -Encoding UTF8 | ConvertFrom-Json
-    $sources = @(Get-Item -LiteralPath 'plugins/scratchpad','plugins/todo','plugins/markdown','plugins/clipboard','plugins/polyglot','plugins/structured-data')
+    $sources = @(Get-Item -LiteralPath 'plugins/scratchpad','plugins/todo','plugins/markdown','plugins/clipboard','plugins/polyglot','plugins/structured-data','plugins/screenshot')
     if ((Test-Path -LiteralPath $bundle) -or (Test-Path -LiteralPath "$bundle-$Target.zip")) {
         throw "Use a fresh -BundleName. Refusing to overwrite $bundle or its ZIP"
     }
     if ($index.plugins.Count -ne $sources.Count -or (Compare-Object $sources.Name $index.plugins.id -CaseSensitive)) {
-        throw 'Expected exactly the six system plugin listings'
+        throw 'Expected one listing for each system plugin'
     }
     $reviewed = @(& "$PSScriptRoot/verify-review.ps1" -ReviewDirectory $ReviewDirectory)
 

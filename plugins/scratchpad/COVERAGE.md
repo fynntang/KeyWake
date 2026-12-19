@@ -50,7 +50,7 @@ upper('hello')
 
 - `str(x)` 取值的显示文本。参考页对是否保留引号有相互矛盾的示例，这里按拼接示例处理，`str("ab")+"c"` 得 `abc`。只要加号一侧为文本，就按文本拼接。
 - `num(x)` 识别完整数字，包括带符号的进制数和科学记数法。`num("1.25e2")` 得 `125`，`num("1+2")` 无效。反引号也只表示文本。
-- `upper(s)`、`lower(s)` 转换大小写，`length(s)` 数 Unicode 码点。`'轻唤🙂'.length` 得 `3`。组合字符可能占多个码点。
+- `upper(s)`、`lower(s)` 转换大小写，`LEN(s)`、`len(s)` 和 `length(s)` 数字符串的 Unicode 码点或数值结果的显示字符。`'轻唤🙂'.length` 得 `3`。组合字符可能占多个码点。
 - `base64(s)`、`unbase64(s)` 只处理 UTF-8 文本。`'你好'.base64.unbase64` 还原为 `你好`。非法编码、非 UTF-8 字节及含 NUL 的值会报错。
 
 ## [向量和矩阵](https://epleone.github.io/codecalc-doc/matrix/)

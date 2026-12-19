@@ -21,6 +21,10 @@ Choose one download. Run **Setup** and open KeyWake from Start or Applications. 
 
 Try an app name, a full local path or an HTTP or HTTPS link. Check the domain before opening a link. Executables and scripts found as files are only revealed in their folders.
 
+## Open a terminal
+
+Type `>` and press Enter to open Command Prompt on Windows or Terminal on macOS. To run a command, try `> echo KeyWake`. Check the full line before pressing Enter or clicking the result. Avoid untrusted commands. KeyWake blocks multiline commands, control characters and commands too wide to review. macOS may ask for permission to control Terminal.
+
 ## Hide or quit
 
 Esc clears a query. With the input empty, Esc hides search on Windows or minimizes it on Mac. To quit, save any work, search for `settings`, then choose **Quit KeyWake** at the bottom left. On Windows you can also quit from the tray.
@@ -29,7 +33,11 @@ Esc clears a query. With the input empty, Esc hides search on Windows or minimiz
 
 KeyWake starts with no plugins. Search for `marketplace`, open **Plugin marketplace** and choose the calculation scratchpad. Check the author and confirm the install. Search for `scratchpad`, open it and type `128 * 3`. You should see **384**.
 
-Both platforms also offer a to-do list, Markdown notes and structured data tools. Clipboard history and translation are Windows-only. Translation opens an external site and requires WebView2. Avoid entering private information on the site.
+Both platforms also offer a to-do list, Markdown notes and structured data tools. In Math Scratchpad, try `2**3` for powers or `LEN("0012")` to count characters.
+
+Screenshot, clipboard history and translation are Windows-only. Open Screenshot and grant access, then select a rectangle, draw freehand or close a polygon. Copy the result or pin it on screen. For scrolling captures, select a rectangle and scroll down slowly. Esc cancels. Images are not saved automatically.
+
+Translation opens an external site and requires WebView2. Avoid entering private information on the site.
 
 Use the outward arrow to detach a tool (Ctrl + D on Windows or ⌘D on Mac). Closing a plugin usually hides it until you open it again. Quitting KeyWake ends the session, including detached windows. Save structured data before quitting.
 

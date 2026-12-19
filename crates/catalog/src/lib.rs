@@ -32,6 +32,7 @@ pub const BUNDLED_IDS: &[&str] = &[
     CLIPBOARD,
     "fynntang/keywake/polyglot",
     "fynntang/keywake/structured-data",
+    "fynntang/keywake/screenshot",
 ];
 const PAD_STORAGE: &str = "scratchpad";
 

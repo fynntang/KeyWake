@@ -69,8 +69,9 @@ if ($product.Version -ne $msiVersion -or
     throw 'Unexpected MSI version, upgrade policy, install scope or shortcut'
 }
 $files = $product.SelectNodes('.//*[local-name()="File"]')
-if ($files.Count -ne 10 -or (Get-ChildItem $Bundle -File -Recurse -Force).Count -ne $files.Count) {
-    throw 'Expected exactly ten files in the clean Windows bundle and MSI'
+$expectedFiles = 4 + (Get-Content -Raw -LiteralPath "$Bundle/market/index.json" | ConvertFrom-Json).plugins.Count
+if ($files.Count -ne $expectedFiles -or (Get-ChildItem $Bundle -File -Recurse -Force).Count -ne $files.Count) {
+    throw "Expected $expectedFiles files in the clean Windows bundle and MSI"
 }
 foreach ($file in $files) {
     $directory = $file.ParentNode.ParentNode

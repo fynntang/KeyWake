@@ -417,3 +417,89 @@ fn draft_process() {
             .detach();
         });
 }
+
+#[test]
+#[ignore = "requires a private Windows desktop"]
+fn scratchpad_smoke() {
+    assert!(
+        std::env::var("KEYWAKE_PRIVATE_DESKTOP")
+            .unwrap()
+            .starts_with("KeyWake-Tests-")
+    );
+    gpui_kit::application()
+        .with_assets(assets::Assets)
+        .run(|cx| {
+            ui::init(cx);
+            let task = gpui_kit::open_window(ui::options(cx, "Examples", 526.), cx, |w, cx| {
+                ui::configure_surface(w, cx);
+                let editor = cx.new(|cx| Editor::new(w, cx));
+                cx.new(|_| Sheet(editor))
+            });
+            cx.spawn(async move |cx| {
+                let (window, sheet) = task.await.unwrap();
+                let exec = cx.background_executor().clone();
+                let wait = || exec.timer(Duration::from_millis(250));
+                let original = "午餐\n32 + 8\n- 8\n-8";
+                let editor = window
+                    .update(cx, |_, w, cx| {
+                        let editor = sheet.read(cx).0.clone();
+                        editor
+                            .read(cx)
+                            .input
+                            .clone()
+                            .update(cx, |s, cx| s.insert(original, w, cx));
+                        editor
+                    })
+                    .unwrap();
+                wait().await;
+                window
+                    .update(cx, |_, w, cx| {
+                        editor.update(cx, |e, cx| e.open_examples(w, cx));
+                    })
+                    .unwrap();
+                wait().await;
+                let capture = |w: &mut Window, cx: &mut App, name: &str| {
+                    let path =
+                        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../target/window-tests");
+                    fs::create_dir_all(&path).unwrap();
+                    let _ = w.draw(cx);
+                    w.render_to_image().unwrap().save(path.join(name)).unwrap();
+                };
+                window
+                    .update(cx, |_, w, cx| {
+                        capture(w, cx, "scratchpad-examples.png");
+                        editor.update(cx, |e, cx| e.append_block(t("variable_sample"), w, cx));
+                    })
+                    .unwrap();
+                wait().await;
+                window
+                    .update(cx, |_, w, cx| {
+                        capture(w, cx, "scratchpad-try.png");
+                        let val = |v: &str| Some(Calculation::Value(v.into()));
+                        assert_eq!(
+                            editor.read(cx).answers,
+                            vec![
+                                None,
+                                val("40"),
+                                val("32"),
+                                val("-8"),
+                                None,
+                                val("128"),
+                                val("3"),
+                                val("384")
+                            ]
+                        );
+                        assert!(w.dispatch_keystroke(Keystroke::parse("ctrl-z").unwrap(), cx));
+                    })
+                    .unwrap();
+                wait().await;
+                window
+                    .update(cx, |_, w, cx| {
+                        assert_eq!(editor.read(cx).input.read(cx).value().as_ref(), original);
+                        w.remove_window();
+                    })
+                    .unwrap();
+            })
+            .detach();
+        });
+}

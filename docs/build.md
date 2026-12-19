@@ -25,7 +25,7 @@ $triple = ((rustc -vV | Select-String '^host: ').Line -split ' ')[1]
 ./scripts/build.ps1 -BundleName KeyWake-Local -Target $triple
 ```
 
-入口是 `target\KeyWake-Local\KeyWake.exe`。如需验包，请先完成下面的检查再运行。这是本地验证包，六款插件归档放在 `market\packages` 中，需在市场手动安装。已有同名输出时请换新的 BundleName，避免覆盖。
+入口是 `target\KeyWake-Local\KeyWake.exe`。如需验包，请先完成下面的检查再运行。这是本地验证包，七款插件归档放在 `market\packages` 中，需在市场手动安装。已有同名输出时请换新的 BundleName，避免覆盖。
 
 要检查文件是否齐全，请用**尚未打开过**的干净构建目录验包，避免把配置和个人数据装进去。以下命令只用于新构建。
 
@@ -34,7 +34,7 @@ $triple = ((rustc -vV | Select-String '^host: ').Line -split ' ')[1]
 ./scripts/verify-package.ps1 -BundleName KeyWake-Local -Target $triple
 ```
 
-看到 `0 preinstalled plugins` 和 `6 verified plugin ZIPs` 表示零预装且六个归档通过校验。
+看到 `0 preinstalled plugins` 和 `7 verified plugin ZIPs` 表示零预装且七个归档通过校验。
 
 ## macOS
 

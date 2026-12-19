@@ -1,0 +1,19 @@
+{
+  "protocol": 1,
+  "id": "screenshot",
+  "permissions": [{"id":"screen.capture","scope":"interactive","trigger":"start","purpose":{"zh":"仅在你主动打开截图时读取当前屏幕，用于选区、贴图和滚动拼接。图像不自动保存。","en":"Read the current screen only when you open Screenshot to select, pin or stitch a region. Images are not saved automatically."}}],
+  "window": {"mode":"standalone"},
+  "name": {"zh":"截图","en":"Screenshot"},
+  "languages": ["zh","en"],
+  "icon":"assets/icon.png",
+  "capabilities":["session"],
+  "commands":{"zh":["截图","截屏","贴图","滚动截图"],"en":["screenshot","capture","pin image","scrolling screenshot"]},
+  "keywords":{"zh":["长图","屏幕截图","jietu"],"en":["screen","snip","scroll"]},
+  "description":{"zh":"拖选当前屏幕的一块区域，复制、贴在桌面，或向下滚动拼成长图。","en":"Select part of your screen to copy, pin above other windows or stitch while scrolling down."},
+  "executable":"screenshot",
+  "system":true,
+  "version":"0.1.0",
+  "author":"KeyWake",
+  "feedback":{"page":"https://github.com/fynntang/KeyWake/issues"},
+  "releases":[{"version":"0.1.0","changes":{"zh":"支持选区复制、跨屏贴图和手动滚动拼接。","en":"Copy a region, drag pinned images between displays and stitch scrolling captures."}}]
+}

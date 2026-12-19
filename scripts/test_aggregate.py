@@ -87,7 +87,7 @@ class Aggregate(unittest.TestCase):
                 self.assertNotIn("bundled_bytes", p)
                 self.assertEqual(len(p["packages"]), 4 if p["id"] in agg.MAC_IDS else 2)
             self.assertEqual(len(inc.load(publish / "baseline.json")["targets"]), 4)
-            self.assertEqual(len((publish / "SHA256SUMS.txt").read_text().splitlines()), 29)
+            self.assertEqual(len((publish / "SHA256SUMS.txt").read_text().splitlines()), 31)
             path = source / "aarch64-pc-windows-msvc/KeyWake-Plugin-todo-aarch64-pc-windows-msvc.zip"
             path.write_bytes(b"tampered")
             with self.assertRaises(ValueError):

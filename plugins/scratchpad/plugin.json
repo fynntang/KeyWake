@@ -1,7 +1,19 @@
 {
   "protocol": 1,
-  "window":{"mode":"attachable","attached":{"width":900,"height":600},"detached":{"width":1060,"height":720}},
-  "content":["arithmetic"],
+  "window": {
+    "mode": "attachable",
+    "attached": {
+      "width": 900,
+      "height": 600
+    },
+    "detached": {
+      "width": 1060,
+      "height": 720
+    }
+  },
+  "content": [
+    "arithmetic"
+  ],
   "id": "scratchpad",
   "languages": [
     "zh",
@@ -11,7 +23,8 @@
   "default_pinned": true,
   "capabilities": [
     "arithmetic_preview",
-    "background", "session"
+    "background",
+    "session"
   ],
   "commands": {
     "zh": [
@@ -50,12 +63,19 @@
   },
   "executable": "scratchpad",
   "system": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": "KeyWake",
   "feedback": {
     "page": "https://github.com/fynntang/KeyWake/issues"
   },
   "releases": [
+    {
+      "version": "0.2.0",
+      "changes": {
+        "zh": "新增可撤销的分类示例和 LEN 长度计算。点选「乘方 2³ = 8」插入 2**3，^ 仍表示按位异或。",
+        "en": "Try examples by category, undo insertions and count characters with LEN. The power example inserts 2**3 for 2³ = 8. ^ still means bitwise XOR."
+      }
+    },
     {
       "version": "0.1.0",
       "changes": {

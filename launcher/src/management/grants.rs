@@ -146,10 +146,40 @@ impl Launcher {
                 allow,
                 false,
             )
-            .on_click(move |_, _, cx| {
+            .on_click(move |_, _window, cx| {
                 let _ = launcher.update(cx, |a, cx| {
-                    if !sheet || a.access.pending.iter().any(|(_, k)| k == &key) {
-                        a.decide(&key, allow, cx);
+                    if sheet && !a.access.pending.iter().any(|(_, k)| k == &key) {
+                        return;
+                    }
+                    #[cfg(windows)]
+                    let capture = sheet
+                        && allow
+                        && key.0 == crate::capture::ID
+                        && a.access.pending.as_slice() == [(0, key.clone())];
+                    if !a.decide(&key, allow, cx) {
+                        return;
+                    }
+                    #[cfg(windows)]
+                    if capture {
+                        let sheet_id = ui::native_id(_window);
+                        a.access.sheet = None;
+                        _window.remove_window();
+                        let main = a.main_window;
+                        let weak = cx.weak_entity();
+                        cx.defer(move |cx| {
+                            let _ = main.update(cx, |_, w, cx| {
+                                let _ = weak.update(cx, |a, cx| {
+                                    if let Some(p) = a
+                                        .plugins
+                                        .iter()
+                                        .find(|p| p.id == crate::capture::ID)
+                                        .cloned()
+                                    {
+                                        a.open_capture(p, sheet_id, w, cx);
+                                    }
+                                });
+                            });
+                        });
                     }
                 });
             })

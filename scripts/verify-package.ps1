@@ -22,7 +22,7 @@ $machine = if ($Target -eq 'aarch64-pc-windows-msvc') { [Machine]::Arm64 } else 
 $release = if ($ReleaseBase) { "$root/target/alpha-build/$Target/release" }
     elseif ($Target -eq 'aarch64-pc-windows-msvc') { "$root/target/$Target/release" } else { "$root/target/release" }
 $outer = "$bundle-$Target.zip"
-$ids = 'scratchpad', 'todo', 'markdown', 'clipboard', 'polyglot', 'structured-data'
+$ids = 'scratchpad', 'todo', 'markdown', 'clipboard', 'polyglot', 'structured-data', 'screenshot'
 $files = [Dictionary[string,object]]::new([StringComparer]::Ordinal)
 $packages = "$bundle/market/packages"
 $prefix = ''

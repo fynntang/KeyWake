@@ -221,6 +221,44 @@ impl Launcher {
     }
 
     fn list(&self, w: &Window, cx: &Context<Self>) -> AnyElement {
+        if let Some(command) = self.terminal(cx) {
+            if let Some(warning) = self.terminal_warning(&command, w) {
+                return div()
+                    .p_4()
+                    .flex_1()
+                    .child(super::management::text(self.lang, warning))
+                    .into_any_element();
+            }
+            let label = if command.is_empty() {
+                "terminal_open"
+            } else {
+                "terminal_run"
+            };
+            return div()
+                .id("terminal-action")
+                .flex()
+                .flex_1()
+                .items_center()
+                .px_4()
+                .gap_3()
+                .cursor_pointer()
+                .bg(ui::rgb(0xeaf7f3))
+                .child(div().flex_none().text_color(ui::rgb(0x087d70)).child(">_"))
+                .child(
+                    div()
+                        .flex_none()
+                        .child(super::management::text(self.lang, label)),
+                )
+                .child(
+                    div()
+                        .text_size(px(15.))
+                        .whitespace_nowrap()
+                        .text_color(ui::rgb(0x087d70))
+                        .child(command.clone()),
+                )
+                .on_click(cx.listener(move |a, _, w, cx| a.run_terminal(command.clone(), w, cx)))
+                .into_any_element();
+        }
         if let Some((url, domain)) = self.url(cx) {
             return div()
                 .id("open-url")
@@ -314,11 +352,11 @@ impl Launcher {
             list = list.children(self.location_rows(cx));
         } else if self.result_count(cx) == 0 {
             list = list.child(div().p_4().text_color(keywake_ui::rgb(0x657587)).child(
-                self.lang.text(if self.local.lookup.is_some() {
-                    "finding"
+                if self.local.lookup.is_some() {
+                    self.lang.text("finding")
                 } else {
-                    "no_match"
-                }),
+                    super::management::text(self.lang, "no_match")
+                },
             ));
         }
         list = list.children(self.grid(w, cx));
@@ -424,11 +462,16 @@ impl Launcher {
                             0x087d70
                         },
                     ))
-                    .child(if key == "market_hash" {
-                        super::management::text(self.lang, key)
-                    } else {
-                        self.lang.text(key)
-                    })
+                    .child(
+                        if matches!(
+                            key,
+                            "market_hash" | "no_match" | "terminal_invalid" | "terminal_failed"
+                        ) {
+                            super::management::text(self.lang, key)
+                        } else {
+                            self.lang.text(key)
+                        },
+                    )
             } else if let Some(error) = self.errors.first() {
                 div()
                     .truncate()

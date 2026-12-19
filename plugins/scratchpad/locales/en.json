@@ -1,7 +1,7 @@
 {
   "title": "Math Scratchpad",
   "config_error": "Could not save the results panel settings",
-  "placeholder": "Try (32 + 8) / 2, sqrt(81) or #2h > #m",
+  "placeholder": "One per line. Try (32 + 8) / 2 or 200 * 15%",
   "new": "New",
   "domain": "Invalid arguments",
   "unit_year": "y",
@@ -52,5 +52,19 @@
   "auto_entry": "Autosaved",
   "snapshot": "Snapshot",
   "rows": "{count} lines",
-  "blank_lines": "Blank lines"
+  "blank_lines": "Blank lines",
+  "examples": "Examples",
+  "try_hint": "Click to append an example. Undo to remove it.",
+  "everyday": "Everyday math",
+  "arithmetic": "Arithmetic",
+  "discount": "Percentage",
+  "variables": "Edit price to recalculate",
+  "continuation": "Space after − to subtract",
+  "negative": "No space for a negative",
+  "more": "More examples",
+  "science": "Power 2³ = 8",
+  "programmer": "Programming · Hex",
+  "matrix": "Matrices · Determinant",
+  "length": "Length · Leading zeros",
+  "variable_sample": "price = 128\nqty = 3\nprice * qty"
 }

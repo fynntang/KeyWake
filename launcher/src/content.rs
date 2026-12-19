@@ -62,6 +62,75 @@ fn sensitive(raw: &str) -> bool {
             .any(|s| s.len() > 28 && s.bytes().all(|b| b.is_ascii_alphanumeric()))
 }
 impl Launcher {
+    pub(super) fn terminal(&self, cx: &App) -> Option<String> {
+        if !cfg!(any(windows, target_os = "macos"))
+            || self.content.text.is_some()
+            || self.active.is_some()
+        {
+            return None;
+        }
+        self.search
+            .read(cx)
+            .value()
+            .strip_prefix('>')
+            .map(|s| s.trim_start_matches(' ').to_owned())
+    }
+
+    pub(super) fn terminal_warning(&self, command: &str, w: &Window) -> Option<&'static str> {
+        if self.status == Some("terminal_invalid")
+            || !keywake_location_platform::terminal::valid(command)
+        {
+            return Some("terminal_invalid");
+        }
+        if command.is_empty() {
+            return None;
+        }
+        // Reserve space for the icon, localized action and padding. Never run a hidden suffix.
+        let line = w.text_system().shape_line(
+            command.to_owned().into(),
+            px(15.),
+            &[w.text_style().to_run(command.len())],
+            None,
+        );
+        (line.width + px(224.) > w.viewport_size().width).then_some("terminal_long")
+    }
+
+    pub(super) fn run_terminal(&mut self, command: String, w: &Window, cx: &mut Context<Self>) {
+        if self.hidden
+            || self.search.read(cx).is_composing()
+            || self.terminal(cx).as_ref() != Some(&command)
+            || self.terminal_warning(&command, w).is_some()
+            || self.terminal_pending
+        {
+            return;
+        }
+        self.terminal_pending = true;
+        cx.spawn_in(w, async move |view, cx| {
+            let copy = command.clone();
+            let ok = cx
+                .background_executor()
+                .spawn(
+                    async move { cfg!(test) || keywake_location_platform::terminal::open(&copy) },
+                )
+                .await;
+            let _ = view.update_in(cx, |a, w, cx| {
+                a.terminal_pending = false;
+                if a.terminal(cx).as_ref() == Some(&command) {
+                    if ok {
+                        a.reset_query(w, cx);
+                        if !a.hidden {
+                            a.hide_search(w);
+                        }
+                    } else {
+                        a.status = Some("terminal_failed");
+                        cx.notify();
+                    }
+                }
+            });
+        })
+        .detach();
+    }
+
     pub(super) fn url(&self, cx: &App) -> Option<(String, String)> {
         let q = self.search.read(cx).value();
         let raw = self.content.text.as_deref().unwrap_or(&q);
@@ -336,6 +405,7 @@ mod tests {
         assert_eq!(classify("Markdown"), Some("english"));
         assert_eq!(classify("C:/Zed"), None);
         assert_eq!(classify("11+22"), None);
+        assert_eq!(classify("> echo test"), None);
         assert_eq!(classify(&"a".repeat(8193)), None);
         let mut bytes = vec![];
         keywake_protocol::send(&mut bytes, Command::Content(raw.into())).unwrap();

@@ -52,7 +52,7 @@ impl Launcher {
             .find(|r| r.id == key.1 && r.scope == key.2)?;
         Some((plugin, r))
     }
-    fn stored(&self, p: &Plugin, r: &Permission) -> State {
+    pub(super) fn stored(&self, p: &Plugin, r: &Permission) -> State {
         if p.unavailable.is_some() {
             return State::Unavailable;
         }

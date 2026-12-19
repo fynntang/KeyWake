@@ -1,4 +1,5 @@
 mod draft;
+mod examples;
 mod history;
 mod panel;
 mod results;
@@ -50,6 +51,7 @@ const DEFAULT_WIDTH: f32 = 196.;
 
 enum Page {
     Sheet,
+    Examples,
     Detail(String),
     History { records: History, confirming: bool },
 }
@@ -273,9 +275,11 @@ impl Editor {
                         .child(t("line").replace("{line}", &line.to_string())),
                 )
                 .child(message(self.draft.state()))
+                .child(Self::button("examples", cx, Self::open_examples))
                 .child(Self::button("new", cx, Self::new_sheet))
                 .child(Self::button("save", cx, Self::save))
                 .child(Self::button("history", cx, Self::open_history)),
+            Page::Examples => bar.child(message("try_hint")).child(back()),
             Page::Detail(_) => bar
                 .child(message("full"))
                 .child(Self::button("copy", cx, Self::copy_detail))
@@ -317,6 +321,7 @@ impl Render for Editor {
             }))
             .child(match &self.page {
                 Page::Sheet => self.sheet(w, cx).into_any_element(),
+                Page::Examples => Self::examples(cx).into_any_element(),
                 Page::Detail(text) => Self::detail(text, w).into_any_element(),
                 Page::History {
                     records,

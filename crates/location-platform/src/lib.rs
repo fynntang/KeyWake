@@ -17,6 +17,8 @@ mod windows;
 #[cfg(windows)]
 use windows as native;
 
+pub mod terminal;
+
 pub struct System;
 
 impl Provider for System {
