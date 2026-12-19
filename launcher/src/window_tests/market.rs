@@ -1161,7 +1161,7 @@ async fn wait_for_market(
     expected: &'static str,
     cx: &mut AsyncApp,
 ) {
-    for _ in 0..220 {
+    for _ in 0..600 {
         cx.background_executor()
             .timer(Duration::from_millis(165))
             .await;

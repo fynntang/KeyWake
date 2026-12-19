@@ -1,0 +1,36 @@
+name: KeyWake distribution
+on:
+  push:
+    branches: [codex/alpha-20261219153212]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: windows-latest, target: windows-x86_64, triple: x86_64-pc-windows-msvc}
+          - {runner: windows-11-arm, target: windows-aarch64, triple: aarch64-pc-windows-msvc}
+          - {runner: macos-15-intel, target: macos-x86_64, triple: x86_64-apple-darwin}
+          - {runner: macos-15, target: macos-aarch64, triple: aarch64-apple-darwin}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 65
+    env:
+      TARGET: ${{ matrix.target }}
+      TRIPLE: ${{ matrix.triple }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Native toolchain
+        shell: bash
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustc -vV | grep -Fx "host: $TRIPLE"
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+          cache-on-failure: true
+      - name: Check native sources
+        run: cargo check --release --locked -p keywake -p scratchpad -p markdown@0.1.0 -p todo -p structured-data

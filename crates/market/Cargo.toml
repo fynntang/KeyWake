@@ -18,7 +18,7 @@ tempfile = "3.27"
 zip = {version = "=9.8.2", default-features = false, features = ["deflate-flate2-zlib-rs"]}
 
 [target.'cfg(windows)'.dependencies]
-windows-sys = {workspace = true, features = ["Win32_Storage_FileSystem"]}
+windows-sys = {workspace = true, features = ["Win32_Storage_FileSystem", "Win32_Networking_WinHttp"]}
 
 [target.'cfg(unix)'.dependencies]
 rustix = { version = "1.1", features = ["fs"] }

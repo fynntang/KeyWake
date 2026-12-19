@@ -1,3 +1,4 @@
+mod proxy;
 use super::{ADDRESS, LIMIT};
 use keywake_catalog::public_ip as public;
 use std::time::{Duration, Instant};
@@ -31,7 +32,10 @@ impl Resolver for PublicResolver {
     ) -> Result<ResolvedSocketAddrs, Error> {
         // Check the actual addresses handed to the connector, not an earlier DNS lookup.
         let addresses = DefaultResolver::default().resolve(uri, config, timeout)?;
-        if addresses.iter().all(|addr| public(addr.ip())) {
+        if addresses
+            .iter()
+            .all(|addr| public(addr.ip()) || proxy::local_hop(uri, config, *addr))
+        {
             Ok(addresses)
         } else {
             Err(Error::HostNotFound)
@@ -75,28 +79,50 @@ fn redirect(from: &Url, location: &str) -> Result<Url, &'static str> {
 }
 
 pub(crate) fn public_agent() -> Agent {
+    Agent::with_parts(config(None), DefaultConnector::default(), PublicResolver)
+}
+
+fn config(proxy: Option<ureq::Proxy>) -> Config {
     // ring avoids embedding the build user's native source paths. It supports
     // conventional TLS 1.2/1.3 suites, not hybrid post-quantum key exchange.
     #[allow(deprecated)]
     let tls = ureq::tls::TlsConfig::builder()
         .unversioned_rustls_crypto_provider(rustls::crypto::ring::default_provider().into())
         .build();
-    let config = Agent::config_builder()
+    Agent::config_builder()
         .tls_config(tls)
         .https_only(true)
-        .proxy(None)
+        .proxy(proxy)
         .max_redirects(0)
         .http_status_as_error(false)
         .timeout_connect(Some(Duration::from_secs(8)))
         .timeout_resolve(Some(Duration::from_secs(5)))
-        .build();
-    Agent::with_parts(config, DefaultConnector::default(), PublicResolver)
+        .build()
 }
 
 pub(super) fn read(url: Url, limit: usize) -> Result<Vec<u8>, &'static str> {
-    let agent = public_agent();
-    // Manual redirects share a single budget, including the response body.
-    let deadline = Instant::now() + Duration::from_secs(30);
+    let now = Instant::now();
+    let Some(p) = proxy::for_release(&url) else {
+        return download(public_agent(), url, limit, now + Duration::from_secs(30));
+    };
+    // Retry a dropped proxy connection once, using another validated address
+    // when possible. Never fall back to direct access or retry bad packages.
+    let deadline = now + Duration::from_secs(90);
+    let cfg = config(Some(p));
+    match download(proxy::agent(cfg.clone(), 0), url.clone(), limit, deadline) {
+        Err(NETWORK) if Instant::now() < deadline => {
+            download(proxy::agent(cfg, 1), url, limit, deadline)
+        }
+        result => result,
+    }
+}
+
+fn download(
+    agent: Agent,
+    url: Url,
+    limit: usize,
+    deadline: Instant,
+) -> Result<Vec<u8>, &'static str> {
     fetch(url, limit, |u| {
         let left = deadline
             .checked_duration_since(Instant::now())
@@ -159,6 +185,16 @@ fn fetch(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    #[ignore = "network: downloads the published KeyWake scratchpad, never runs it"]
+    fn published_archive() {
+        let link = std::env::var("KEYWAKE_TEST_URL").unwrap();
+        let expected = std::env::var("KEYWAKE_TEST_SHA").unwrap();
+        let target = url(&link).unwrap();
+        assert!(proxy::for_release(&target).is_some(), "No local proxy");
+        let data = read(target, crate::store::PACKAGE_LIMIT).unwrap();
+        assert!(crate::install::matches_sha(&data, &expected));
+    }
 
     #[test]
     fn socket_filter_rejects_special_use_ipv4_and_ipv6() {
