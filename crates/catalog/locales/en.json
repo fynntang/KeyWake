@@ -1,0 +1,16 @@
+{
+  "root": "Cannot resolve the application directory",
+  "folder": "Cannot read the plugin directory",
+  "read": "Cannot read plugin.json",
+  "manifest": "Invalid plugin.json format or fields",
+  "protocol": "Incompatible protocol version",
+  "system": "Bundled plugin manifest, executable name or system flag does not match",
+  "downgraded": "Loaded as a third-party plugin because this identity is not bundled. Set system to false.",
+  "segment": "Invalid owner or repository folder name",
+  "id": "Plugin ID does not match the directory name",
+  "executable": "Use an executable name without a path or suffix",
+  "missing": "Plugin executable not found",
+  "settings_terms": "settings|management center|preferences",
+  "market_terms": "plugin market|marketplace|plugin marketplace|market|plugins|plugin|discover|discover plugins|store",
+  "installed_terms": "installed|installed plugins|manage plugins|plugin manager|apps"
+}

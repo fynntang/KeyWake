@@ -1,0 +1,94 @@
+{
+  "protocol": 1,
+  "window":{"mode":"attachable","attached":{"width":1120,"height":720},"detached":{"width":1320,"height":840}},
+  "content": [
+    "json"
+  ],
+  "id": "structured-data",
+  "version": "0.1.0",
+  "author": "KeyWake",
+  "languages": [
+    "zh",
+    "en"
+  ],
+  "icon": "assets/icon.png",
+  "name": {
+    "zh": "结构化数据工具",
+    "en": "Structured Data"
+  },
+  "description": {
+    "zh": "本地编辑和提取 JSON，转换 XML、YAML，清理配置文件，生成 Go、Java 与 TypeScript 类型。",
+    "en": "Explore JSON paths, convert XML and YAML, clean configuration files and generate Go, Java and TypeScript declarations locally."
+  },
+  "commands": {
+    "zh": [
+      "JSON 编辑器",
+      "JSON 提取",
+      "JSON 格式化",
+      "JSON 校验",
+      "JSON",
+      "结构化数据工具"
+    ],
+    "en": [
+      "JSON Editor",
+      "JSON",
+      "JSON filter",
+      "JSON format",
+      "Structured Data"
+    ]
+  },
+  "keywords": {
+    "zh": [
+      "筛选",
+      "路径",
+      "提取",
+      "转换",
+      "压缩",
+      "校验",
+      "JSONC",
+      "TOML",
+      "INI",
+      "YAML",
+      "XML",
+      "proto",
+      "Go struct",
+      "Java class",
+      "TypeScript"
+    ],
+    "en": [
+      "filter",
+      "extract",
+      "format",
+      "convert",
+      "validate",
+      "json",
+      "JSONC",
+      "TOML",
+      "INI",
+      "YAML",
+      "XML",
+      "proto",
+      "Go struct",
+      "Java class",
+      "TypeScript"
+    ]
+  },
+  "executable": "structured-data",
+  "system": true,
+  "capabilities": [
+    "background",
+    "session"
+  ],
+  "feedback": {
+    "page": "https://github.com/fynntang/KeyWake/issues"
+  },
+  "releases": [
+    {
+      "version": "0.1.0",
+      "changes": {
+        "zh": "支持本地打开、折叠、JSON 路径筛选和压缩转义、配置清理、XML 互转、Go / Java / TypeScript 类型生成。",
+        "en": "Open and fold local text, project and escape JSON, clean configuration files, convert XML and generate Go, Java and TypeScript declarations."
+      }
+    }
+  ]
+}

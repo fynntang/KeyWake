@@ -1,0 +1,106 @@
+name: 添加插件
+description: 提交 Windows x64 原生插件，供维护者审核
+title: "[添加插件] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        仅提交公开信息，不含密钥、个人数据或临时签名链接。提交不会自动上架。
+        请先读 [投稿说明](https://github.com/fynntang/KeyWake/blob/main/docs/submission.md)。下列双语字段与插件清单保持一致，各填一行。
+  - type: input
+    id: repository
+    attributes:
+      label: GitHub 发布者与仓库
+      placeholder: example/tools
+    validations: {required: true}
+  - type: input
+    id: plugin
+    attributes:
+      label: 插件 ID
+      placeholder: hello
+    validations: {required: true}
+  - type: input
+    id: author
+    attributes:
+      label: 作者或团队
+    validations: {required: true}
+  - type: input
+    id: version
+    attributes:
+      label: 版本
+      placeholder: "1.0.0"
+    validations: {required: true}
+  - type: input
+    id: zh
+    attributes:
+      label: 中文名称
+    validations: {required: true}
+  - type: input
+    id: en
+    attributes:
+      label: 英文名称
+    validations: {required: true}
+  - type: input
+    id: description_zh
+    attributes:
+      label: 中文简介
+    validations: {required: true}
+  - type: input
+    id: description_en
+    attributes:
+      label: 英文简介
+    validations: {required: true}
+  - type: input
+    id: changes_zh
+    attributes:
+      label: 中文更新说明
+    validations: {required: true}
+  - type: input
+    id: changes_en
+    attributes:
+      label: 英文更新说明
+    validations: {required: true}
+  - type: input
+    id: feedback
+    attributes:
+      label: 反馈页面
+      placeholder: https://github.com/example/tools/issues
+    validations: {required: true}
+  - type: dropdown
+    id: target
+    attributes:
+      label: 平台与架构
+      options: [windows-x86_64]
+    validations: {required: true}
+  - type: input
+    id: download
+    attributes:
+      label: 固定版本 ZIP 地址
+      placeholder: https://github.com/example/tools/releases/download/v1.0.0/hello.zip
+    validations: {required: true}
+  - type: input
+    id: bytes
+    attributes:
+      label: ZIP 字节数
+    validations: {required: true}
+  - type: input
+    id: archive_sha
+    attributes:
+      label: ZIP SHA-256
+    validations: {required: true}
+  - type: input
+    id: executable_sha
+    attributes:
+      label: 程序 SHA-256
+    validations: {required: true}
+  - type: input
+    id: manifest_sha
+    attributes:
+      label: plugin.json SHA-256
+    validations: {required: true}
+  - type: textarea
+    id: audit
+    attributes:
+      label: 审核材料
+      description: 附源码提交、构建步骤、权限用途和测试说明，仅供人工审核。
+    validations: {required: true}

@@ -1,0 +1,26 @@
+[package]
+name = "keywake-sdk"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+
+[features]
+window-tests = ["gpui-kit/test-support","keywake-platform/window-tests"]
+
+[dependencies]
+keywake-options.workspace = true
+serde_json.workspace = true
+gpui-kit.workspace = true
+async-channel.workspace = true
+keywake-ui.workspace = true
+keywake-platform.workspace = true
+keywake-protocol.workspace = true
+keywake-i18n.workspace = true
+
+[dev-dependencies]
+keywake-runtime.workspace = true
+
+[[test]]
+name = "config_sync"
+harness = false
+required-features = ["window-tests"]

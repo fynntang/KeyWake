@@ -1,0 +1,37 @@
+{
+  "protocol": 1,
+  "id": "clipboard",
+  "background_start": true,
+  "permissions": [{"id":"clipboard.history","scope":"local.encrypted","trigger":"start","purpose":{"zh":"在后台记录新复制的文本、图片及文件路径，使用当前 Windows 用户的 DPAPI 加密保存。","en":"Record newly copied text, images and file paths in the background. Encrypted locally with Windows DPAPI."}}],
+  "window": { "mode": "standalone", "placement": "bottom_right", "detached": {"width":460,"height":720}, "min_width":440, "remember_pin": true },
+  "name": { "zh": "剪贴板", "en": "Clipboard" },
+  "languages": ["zh", "en"],
+  "icon": "assets/icon.png",
+  "capabilities": ["background", "session"],
+  "commands": {
+    "zh": ["剪贴板", "剪切板", "复制历史"],
+    "en": ["clipboard", "clips", "clipboard history"]
+  },
+  "description": {
+    "zh": "授权后在后台记录新复制的文本、图片和文件路径。本机加密保留 7 天，查看须验证身份，可暂停、搜索、收藏和清理。",
+    "en": "With permission, record new text, images and file paths in the background. Local encrypted history lasts 7 days by default. Verify to view. Pause, search, favorite or clear clips."
+  },
+  "keywords": {
+    "zh": ["粘贴", "历史", "复制", "合并", "收藏", "jiantieban"],
+    "en": ["copy", "paste", "history", "merge", "favorites"]
+  },
+  "executable": "clipboard",
+  "system": true,
+  "version": "0.1.0",
+  "author": "KeyWake",
+  "feedback": { "page": "https://github.com/fynntang/KeyWake/issues" },
+  "releases": [
+    {
+      "version": "0.1.0",
+      "changes": {
+        "zh": "首次授权后随轻唤在后台启动，记住暂停选择。支持按天清理、分类搜索、收藏和多选合并复制。",
+        "en": "Starts with KeyWake after consent and remembers pauses. Set retention, filter, search, favorite and combine clips."
+      }
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "protocol": 1,
+  "window":{"mode":"attachable","attached":{"width":1000,"height":680},"detached":{"width":1200,"height":800}},
+  "id": "markdown",
+  "version": "0.1.0",
+  "author": "KeyWake",
+  "languages": ["zh", "en"],
+  "icon": "assets/icon.png",
+  "name": { "zh": "Markdown 笔记", "en": "Markdown Notes" },
+  "header_search": { "zh": "搜索所有笔记", "en": "Search all notes" },
+  "description": {
+    "zh": "按文件夹整理本地笔记，搜索全文、编辑与预览 Markdown，支持导入导出。",
+    "en": "Organize local notes in folders, search titles and text, edit, preview, import and export Markdown."
+  },
+  "commands": {
+    "zh": ["Markdown 笔记", "笔记", "写笔记"],
+    "en": ["Markdown Notes", "notes", "md"]
+  },
+  "keywords": {
+    "zh": ["笔记本", "记录", "文档", "便签", "biji"],
+    "en": ["markdown", "notebook", "note", "editor"]
+  },
+  "executable": "markdown",
+  "system": true,
+  "capabilities": ["background", "session"],
+  "feedback": { "page": "https://github.com/fynntang/KeyWake/issues" },
+  "releases": [
+    {
+      "version": "0.1.0",
+      "changes": {
+        "zh": "新增多级文件夹、全文搜索、Markdown 编辑与预览，本地自动保存和 .md 文件导入导出。",
+        "en": "Added nested folders, full-text search, editing, Markdown preview, local autosave and .md import and export."
+      }
+    }
+  ]
+}

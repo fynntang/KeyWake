@@ -1,0 +1,10 @@
+[package]
+name = "keywake-i18n"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+sys-locale = "0.3"

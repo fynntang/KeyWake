@@ -1,0 +1,27 @@
+[package]
+name = "polyglot"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+
+[features]
+window-tests = ["gpui-kit/test-support"]
+
+[dependencies]
+keywake-sdk.workspace = true
+keywake-ui.workspace = true
+gpui-kit.workspace = true
+async-channel.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+url = "2.5"
+tempfile = "3"
+
+[target.'cfg(windows)'.dependencies]
+wry = { version = "0.55", default-features = false }
+webview2-com = "0.38"
+windows-core = "0.61"
+raw-window-handle.workspace = true
+
+[target.'cfg(windows)'.dev-dependencies]
+windows-sys = { workspace = true, features = ["Win32_System_StationsAndDesktops"] }

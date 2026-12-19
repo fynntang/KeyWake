@@ -1,0 +1,25 @@
+[package]
+name = "structured-data"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+
+[features]
+window-tests = ["gpui-kit/test-support"]
+
+[dependencies]
+gpui-kit.workspace = true
+keywake-sdk.workspace = true
+keywake-ui.workspace = true
+keywake-json-core = { path = "core" }
+
+[dev-dependencies]
+tempfile = "3"
+
+[[example]]
+name="source-fixture"
+path="src/fixture.rs"
+required-features=["window-tests"]
+
+[target.'cfg(windows)'.dev-dependencies]
+windows-sys = { workspace = true, features = ["Win32_System_StationsAndDesktops"] }

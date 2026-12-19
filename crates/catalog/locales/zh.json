@@ -1,0 +1,16 @@
+{
+  "root": "无法确定运行目录",
+  "folder": "无法读取插件目录",
+  "read": "无法读取 plugin.json",
+  "manifest": "plugin.json 格式或字段有误",
+  "protocol": "协议版本不兼容",
+  "system": "内置清单、程序名或系统插件标记不匹配",
+  "downgraded": "此插件不在内置清单中，已按第三方插件加载。请将 system 改为 false。",
+  "segment": "作者或仓库目录名无效",
+  "id": "插件 ID 与目录名不符",
+  "executable": "请填写同目录下不含后缀的可执行文件名",
+  "missing": "找不到插件可执行文件",
+  "settings_terms": "设置|偏好设置|管理中心|shezhi|guanlizhongxin",
+  "market_terms": "插件市场|市场|插件|发现插件|插件商店|商店|shichang|chajian|chajianshichang",
+  "installed_terms": "已安装|已安装插件|管理插件|插件管理|应用|应用管理"
+}

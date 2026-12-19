@@ -1,0 +1,67 @@
+{
+  "protocol": 1,
+  "window":{"mode":"attachable","attached":{"width":900,"height":600},"detached":{"width":1060,"height":720}},
+  "content":["arithmetic"],
+  "id": "scratchpad",
+  "languages": [
+    "zh",
+    "en"
+  ],
+  "icon": "assets/icon.png",
+  "default_pinned": true,
+  "capabilities": [
+    "arithmetic_preview",
+    "background", "session"
+  ],
+  "commands": {
+    "zh": [
+      "计算",
+      "计算稿纸",
+      "计算器"
+    ],
+    "en": [
+      "calc",
+      "Math Scratchpad",
+      "calculator"
+    ]
+  },
+  "name": {
+    "zh": "计算稿纸",
+    "en": "Math Scratchpad"
+  },
+  "description": {
+    "zh": "逐行计算变量、函数、矩阵和日期，按天保存稿纸",
+    "en": "Variables, functions, matrices and dates with daily history"
+  },
+  "keywords": {
+    "zh": [
+      "计算器",
+      "算式",
+      "四则运算",
+      "草稿",
+      "jisuan",
+      "js"
+    ],
+    "en": [
+      "calculator",
+      "arithmetic",
+      "notes"
+    ]
+  },
+  "executable": "scratchpad",
+  "system": true,
+  "version": "0.1.0",
+  "author": "KeyWake",
+  "feedback": {
+    "page": "https://github.com/fynntang/KeyWake/issues"
+  },
+  "releases": [
+    {
+      "version": "0.1.0",
+      "changes": {
+        "zh": "支持逐行与竖式运算、中文变量、函数、进制、字符串、矩阵和日期。自动保存当前稿纸，按天记录历史，支持恢复和快照。",
+        "en": "Calculate across lines using variables, functions, bases, strings, matrices and dates. Resume the current sheet and browse daily history and snapshots."
+      }
+    }
+  ]
+}

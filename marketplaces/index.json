@@ -1,0 +1,332 @@
+{
+  "version": 1,
+  "name": {
+    "zh": "轻唤官方",
+    "en": "KeyWake"
+  },
+  "plugins": [
+    {
+      "id": "scratchpad",
+      "owner": "fynntang",
+      "repo": "keywake",
+      "version": "0.1.0",
+      "name": {
+        "zh": "计算稿纸",
+        "en": "Math Scratchpad"
+      },
+      "description": {
+        "zh": "逐行计算变量、函数、矩阵和日期，按天保存稿纸",
+        "en": "Variables, functions, matrices and dates with daily history"
+      },
+      "keywords": [
+        "计算",
+        "计算稿纸",
+        "计算器",
+        "calc",
+        "Math Scratchpad",
+        "calculator",
+        "算式",
+        "四则运算",
+        "草稿",
+        "jisuan",
+        "js",
+        "arithmetic",
+        "notes"
+      ],
+      "author": "KeyWake",
+      "icon": "assets/scratchpad.png",
+      "homepage": "https://github.com/fynntang/KeyWake",
+      "platforms": [
+        "windows-x86_64"
+      ],
+      "packages": [],
+      "feedback": {
+        "page": "https://github.com/fynntang/KeyWake/issues"
+      },
+      "releases": [
+        {
+          "version": "0.1.0",
+          "changes": {
+            "zh": "支持逐行与竖式运算、中文变量、函数、进制、字符串、矩阵和日期。自动保存当前稿纸，按天记录历史，支持恢复和快照。",
+            "en": "Calculate across lines using variables, functions, bases, strings, matrices and dates. Resume the current sheet and browse daily history and snapshots."
+          }
+        }
+      ]
+    },
+    {
+      "id": "todo",
+      "owner": "fynntang",
+      "repo": "keywake",
+      "version": "0.1.0",
+      "name": {
+        "zh": "待办",
+        "en": "TodoList"
+      },
+      "description": {
+        "zh": "按分组记录任务，在清单、看板和桌面便签间切换。",
+        "en": "Group tasks and switch between lists, boards and desktop notes."
+      },
+      "keywords": [
+        "待办",
+        "待办清单",
+        "任务",
+        "todo",
+        "TodoList",
+        "tasks",
+        "清单",
+        "备忘",
+        "代办",
+        "任务列表",
+        "daiban",
+        "to-do",
+        "to do",
+        "checklist",
+        "list",
+        "reminders"
+      ],
+      "author": "KeyWake",
+      "icon": "assets/todo.png",
+      "homepage": "https://github.com/fynntang/KeyWake",
+      "platforms": [
+        "windows-x86_64"
+      ],
+      "packages": [],
+      "feedback": {
+        "page": "https://github.com/fynntang/KeyWake/issues"
+      },
+      "releases": [
+        {
+          "version": "0.1.0",
+          "changes": {
+            "zh": "回车快速录入或分批添加，支持搜索、编辑备注、勾选完成和分组管理。看板与便签同步更新，另有专注计时和本地日、周、月汇总。",
+            "en": "Add tasks individually or in batches, search, edit notes, check off and group tasks. Boards and sticky notes share changes. Includes a focus timer and local daily, weekly and monthly reports."
+          }
+        }
+      ]
+    },
+    {
+      "id": "markdown",
+      "owner": "fynntang",
+      "repo": "keywake",
+      "version": "0.1.0",
+      "name": {
+        "zh": "Markdown 笔记",
+        "en": "Markdown Notes"
+      },
+      "description": {
+        "zh": "按文件夹整理本地笔记，搜索全文、编辑与预览 Markdown，支持导入导出。",
+        "en": "Organize local notes in folders, search titles and text, edit, preview, import and export Markdown."
+      },
+      "keywords": [
+        "Markdown 笔记",
+        "笔记",
+        "写笔记",
+        "Markdown Notes",
+        "notes",
+        "md",
+        "笔记本",
+        "记录",
+        "文档",
+        "便签",
+        "biji",
+        "markdown",
+        "notebook",
+        "note",
+        "editor"
+      ],
+      "author": "KeyWake",
+      "icon": "assets/markdown.png",
+      "homepage": "https://github.com/fynntang/KeyWake",
+      "platforms": [
+        "windows-x86_64"
+      ],
+      "packages": [],
+      "feedback": {
+        "page": "https://github.com/fynntang/KeyWake/issues"
+      },
+      "releases": [
+        {
+          "version": "0.1.0",
+          "changes": {
+            "zh": "新增多级文件夹、全文搜索、Markdown 编辑与预览，本地自动保存和 .md 文件导入导出。",
+            "en": "Added nested folders, full-text search, editing, Markdown preview, local autosave and .md import and export."
+          }
+        }
+      ]
+    },
+    {
+      "id": "clipboard",
+      "owner": "fynntang",
+      "repo": "keywake",
+      "version": "0.1.0",
+      "name": {
+        "zh": "剪贴板",
+        "en": "Clipboard"
+      },
+      "description": {
+        "zh": "授权后在后台记录新复制的文本、图片和文件路径。本机加密保留 7 天，查看须验证身份，可暂停、搜索、收藏和清理。",
+        "en": "With permission, record new text, images and file paths in the background. Local encrypted history lasts 7 days by default. Verify to view. Pause, search, favorite or clear clips."
+      },
+      "keywords": [
+        "剪贴板",
+        "剪切板",
+        "复制历史",
+        "clipboard",
+        "clips",
+        "clipboard history",
+        "粘贴",
+        "历史",
+        "复制",
+        "合并",
+        "收藏",
+        "jiantieban",
+        "copy",
+        "paste",
+        "history",
+        "merge",
+        "favorites"
+      ],
+      "author": "KeyWake",
+      "icon": "assets/clipboard.png",
+      "homepage": "https://github.com/fynntang/KeyWake",
+      "platforms": [
+        "windows-x86_64"
+      ],
+      "packages": [],
+      "feedback": {
+        "page": "https://github.com/fynntang/KeyWake/issues"
+      },
+      "releases": [
+        {
+          "version": "0.1.0",
+          "changes": {
+            "zh": "首次授权后随轻唤在后台启动，记住暂停选择。支持按天清理、分类搜索、收藏和多选合并复制。",
+            "en": "Starts with KeyWake after consent and remembers pauses. Set retention, filter, search, favorite and combine clips."
+          }
+        }
+      ]
+    },
+    {
+      "id": "polyglot",
+      "owner": "fynntang",
+      "repo": "keywake",
+      "version": "0.1.0",
+      "name": {
+        "zh": "聚合翻译",
+        "en": "Translation tabs"
+      },
+      "description": {
+        "zh": "独立窗口自动打开首个启用的翻译官网，其他站点按需加载",
+        "en": "Open the first enabled translation site automatically. Load other tabs on demand."
+      },
+      "keywords": [
+        "聚合翻译",
+        "翻译",
+        "translate",
+        "polyglot",
+        "有道",
+        "腾讯翻译",
+        "搜狗翻译",
+        "微软翻译",
+        "彩云小译",
+        "谷歌翻译",
+        "学术翻译",
+        "fanyi",
+        "translator",
+        "Youdao",
+        "Tencent",
+        "Sogou",
+        "DeepL",
+        "Bing",
+        "Caiyun",
+        "CNKI",
+        "Google"
+      ],
+      "author": "KeyWake",
+      "icon": "assets/polyglot.png",
+      "homepage": "https://github.com/fynntang/KeyWake",
+      "platforms": [
+        "windows-x86_64"
+      ],
+      "packages": [],
+      "feedback": {
+        "page": "https://github.com/fynntang/KeyWake/issues"
+      },
+      "releases": [
+        {
+          "version": "0.1.0",
+          "changes": {
+            "zh": "按需打开翻译官网，自选并记住标签。Windows 使用系统 WebView2，支持手动在浏览器打开。",
+            "en": "Choose translation sites and remember enabled tabs. Windows uses WebView2, with a manual browser option."
+          }
+        }
+      ]
+    },
+    {
+      "id": "structured-data",
+      "owner": "fynntang",
+      "repo": "keywake",
+      "version": "0.1.0",
+      "name": {
+        "zh": "结构化数据工具",
+        "en": "Structured Data"
+      },
+      "description": {
+        "zh": "本地编辑和提取 JSON，转换 XML、YAML，清理配置文件，生成 Go、Java 与 TypeScript 类型。",
+        "en": "Explore JSON paths, convert XML and YAML, clean configuration files and generate Go, Java and TypeScript declarations locally."
+      },
+      "keywords": [
+        "JSON 编辑器",
+        "JSON 提取",
+        "JSON 格式化",
+        "JSON 校验",
+        "JSON",
+        "结构化数据工具",
+        "JSON Editor",
+        "JSON filter",
+        "JSON format",
+        "Structured Data",
+        "筛选",
+        "路径",
+        "提取",
+        "转换",
+        "压缩",
+        "校验",
+        "JSONC",
+        "TOML",
+        "INI",
+        "YAML",
+        "XML",
+        "proto",
+        "Go struct",
+        "Java class",
+        "TypeScript",
+        "filter",
+        "extract",
+        "format",
+        "convert",
+        "validate",
+        "json"
+      ],
+      "author": "KeyWake",
+      "icon": "assets/structured-data.png",
+      "homepage": "https://github.com/fynntang/KeyWake",
+      "platforms": [
+        "windows-x86_64"
+      ],
+      "packages": [],
+      "feedback": {
+        "page": "https://github.com/fynntang/KeyWake/issues"
+      },
+      "releases": [
+        {
+          "version": "0.1.0",
+          "changes": {
+            "zh": "支持本地打开、折叠、JSON 路径筛选和压缩转义、配置清理、XML 互转、Go / Java / TypeScript 类型生成。",
+            "en": "Open and fold local text, project and escape JSON, clean configuration files, convert XML and generate Go, Java and TypeScript declarations."
+          }
+        }
+      ]
+    }
+  ]
+}

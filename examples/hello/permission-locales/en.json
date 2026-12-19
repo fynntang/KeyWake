@@ -1,0 +1,10 @@
+{
+  "title": "Permission demo",
+  "count": "Clicks · {n}",
+  "note": " · Local note",
+  "request": "Request annotation access",
+  "unknown": "No decision yet",
+  "allowed": "Allowed",
+  "denied": "Denied. Change this in KeyWake settings.",
+  "unavailable": "Unavailable. Check the manifest and KeyWake connection."
+}
