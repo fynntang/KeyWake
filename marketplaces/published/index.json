@@ -1,0 +1,512 @@
+{
+  "version": 1,
+  "name": {
+    "zh": "轻唤官方",
+    "en": "KeyWake"
+  },
+  "plugins": [
+    {
+      "id": "scratchpad",
+      "owner": "fynntang",
+      "repo": "keywake",
+      "version": "0.1.0",
+      "name": {
+        "zh": "计算稿纸",
+        "en": "Math Scratchpad"
+      },
+      "description": {
+        "zh": "逐行计算变量、函数、矩阵和日期，按天保存稿纸",
+        "en": "Variables, functions, matrices and dates with daily history"
+      },
+      "keywords": [
+        "计算",
+        "计算稿纸",
+        "计算器",
+        "calc",
+        "Math Scratchpad",
+        "calculator",
+        "算式",
+        "四则运算",
+        "草稿",
+        "jisuan",
+        "js",
+        "arithmetic",
+        "notes"
+      ],
+      "author": "KeyWake",
+      "icon": "assets/scratchpad.png",
+      "homepage": "https://github.com/fynntang/KeyWake",
+      "platforms": [
+        "x86_64-pc-windows-msvc",
+        "aarch64-pc-windows-msvc",
+        "x86_64-apple-darwin",
+        "aarch64-apple-darwin"
+      ],
+      "packages": [
+        {
+          "target": "x86_64-pc-windows-msvc",
+          "url": "https://github.com/fynntang/KeyWake/releases/download/v0.0.0-alpha.20261219153212/KeyWake-Plugin-scratchpad-x86_64-pc-windows-msvc.zip",
+          "sha256": "9192f1dd76673c30a6f29a546aa7a77ea8140b8410d48fc728faa3f7a7272af8",
+          "executable_sha256": "e1d2e868e0fc03bd9e50145394e66722318ab975e2a9f655587fb6ef2f6587e2",
+          "manifest_sha256": "694f0a0239582cd6bd71933e6e64c983fc629e21895ffe92fb9be523e9bc0662",
+          "bytes": 11118754
+        },
+        {
+          "target": "aarch64-pc-windows-msvc",
+          "url": "https://github.com/fynntang/KeyWake/releases/download/v0.0.0-alpha.20261219153212/KeyWake-Plugin-scratchpad-aarch64-pc-windows-msvc.zip",
+          "sha256": "abc824aa05a89698128af56c06518d2200fb59c261b806f31c00564323c4e507",
+          "executable_sha256": "9585be5a9eb2653b673116aaa3ba7233d5fe72f1eaffeb76d522d591bdcc4606",
+          "manifest_sha256": "694f0a0239582cd6bd71933e6e64c983fc629e21895ffe92fb9be523e9bc0662",
+          "bytes": 10603745
+        },
+        {
+          "target": "x86_64-apple-darwin",
+          "url": "https://github.com/fynntang/KeyWake/releases/download/v0.0.0-alpha.20261219153212/KeyWake-Plugin-scratchpad-x86_64-apple-darwin.zip",
+          "bytes": 11108801,
+          "sha256": "ee3ba49e24676006652809b28e542dad38d73f6e03e53a257daa262fa2ba6170",
+          "executable_sha256": "6cfce85495faec96cd6395cc2d9661b7ff449badb13e5505b891103376ffb7bf",
+          "manifest_sha256": "694f0a0239582cd6bd71933e6e64c983fc629e21895ffe92fb9be523e9bc0662"
+        },
+        {
+          "target": "aarch64-apple-darwin",
+          "url": "https://github.com/fynntang/KeyWake/releases/download/v0.0.0-alpha.20261219153212/KeyWake-Plugin-scratchpad-aarch64-apple-darwin.zip",
+          "bytes": 10512503,
+          "sha256": "00586fb16981fa9132f82de1dbdf997ea154666dca48b66e0ea2c173ee9367ba",
+          "executable_sha256": "81ad3807ef87b7cce4ccd0e91bf9d27531da3cdb0e042e111d913af7bfa74b29",
+          "manifest_sha256": "694f0a0239582cd6bd71933e6e64c983fc629e21895ffe92fb9be523e9bc0662"
+        }
+      ],
+      "feedback": {
+        "page": "https://github.com/fynntang/KeyWake/issues"
+      },
+      "releases": [
+        {
+          "version": "0.1.0",
+          "changes": {
+            "zh": "支持逐行与竖式运算、中文变量、函数、进制、字符串、矩阵和日期。自动保存当前稿纸，按天记录历史，支持恢复和快照。",
+            "en": "Calculate across lines using variables, functions, bases, strings, matrices and dates. Resume the current sheet and browse daily history and snapshots."
+          }
+        }
+      ]
+    },
+    {
+      "id": "todo",
+      "owner": "fynntang",
+      "repo": "keywake",
+      "version": "0.1.0",
+      "name": {
+        "zh": "待办",
+        "en": "TodoList"
+      },
+      "description": {
+        "zh": "按分组记录任务，在清单、看板和桌面便签间切换。",
+        "en": "Group tasks and switch between lists, boards and desktop notes."
+      },
+      "keywords": [
+        "待办",
+        "待办清单",
+        "任务",
+        "todo",
+        "TodoList",
+        "tasks",
+        "清单",
+        "备忘",
+        "代办",
+        "任务列表",
+        "daiban",
+        "to-do",
+        "to do",
+        "checklist",
+        "list",
+        "reminders"
+      ],
+      "author": "KeyWake",
+      "icon": "assets/todo.png",
+      "homepage": "https://github.com/fynntang/KeyWake",
+      "platforms": [
+        "x86_64-pc-windows-msvc",
+        "aarch64-pc-windows-msvc",
+        "x86_64-apple-darwin",
+        "aarch64-apple-darwin"
+      ],
+      "packages": [
+        {
+          "target": "x86_64-pc-windows-msvc",
+          "url": "https://github.com/fynntang/KeyWake/releases/download/v0.0.0-alpha.20261219153212/KeyWake-Plugin-todo-x86_64-pc-windows-msvc.zip",
+          "sha256": "caa7fe824f53f37a9720f655f638178adfb2c92cea9f5ecec34e282d29b461f3",
+          "executable_sha256": "7889a38217a85a8c785a84110a14f01615f4ab47ac7beba95e42161d3719850f",
+          "manifest_sha256": "d52da7cb9c67b4b472a70acb96da105ef866744776a3e01d9c12defbb4694817",
+          "bytes": 11099145
+        },
+        {
+          "target": "aarch64-pc-windows-msvc",
+          "url": "https://github.com/fynntang/KeyWake/releases/download/v0.0.0-alpha.20261219153212/KeyWake-Plugin-todo-aarch64-pc-windows-msvc.zip",
+          "sha256": "ffe7585610926b1c2aed1062315293a3bad0cb8068b200d26059e5fe606c266a",
+          "executable_sha256": "2684dea1d5f6d0724f3e6127f9437258b886638ce57751dfcba45df9cf7704f6",
+          "manifest_sha256": "d52da7cb9c67b4b472a70acb96da105ef866744776a3e01d9c12defbb4694817",
+          "bytes": 10591167
+        },
+        {
+          "target": "x86_64-apple-darwin",
+          "url": "https://github.com/fynntang/KeyWake/releases/download/v0.0.0-alpha.20261219153212/KeyWake-Plugin-todo-x86_64-apple-darwin.zip",
+          "bytes": 11065492,
+          "sha256": "bf8fea524d37416a93188aeb03ecd48de17cecf8be47afc882673b78739843ef",
+          "executable_sha256": "a4f4159968ff1aec7c0cabfab640cdd9d241244d768f61321a37eceda1d339bc",
+          "manifest_sha256": "d52da7cb9c67b4b472a70acb96da105ef866744776a3e01d9c12defbb4694817"
+        },
+        {
+          "target": "aarch64-apple-darwin",
+          "url": "https://github.com/fynntang/KeyWake/releases/download/v0.0.0-alpha.20261219153212/KeyWake-Plugin-todo-aarch64-apple-darwin.zip",
+          "bytes": 10490217,
+          "sha256": "07a7d29740724373bcdf8c10978198ba44f5ab7f153cc91a3e88e725def89118",
+          "executable_sha256": "a34f79957280caab243ee80ee95d89ef03ca2cc8ea690ee4fc209a428353583e",
+          "manifest_sha256": "d52da7cb9c67b4b472a70acb96da105ef866744776a3e01d9c12defbb4694817"
+        }
+      ],
+      "feedback": {
+        "page": "https://github.com/fynntang/KeyWake/issues"
+      },
+      "releases": [
+        {
+          "version": "0.1.0",
+          "changes": {
+            "zh": "回车快速录入或分批添加，支持搜索、编辑备注、勾选完成和分组管理。看板与便签同步更新，另有专注计时和本地日、周、月汇总。",
+            "en": "Add tasks individually or in batches, search, edit notes, check off and group tasks. Boards and sticky notes share changes. Includes a focus timer and local daily, weekly and monthly reports."
+          }
+        }
+      ]
+    },
+    {
+      "id": "markdown",
+      "owner": "fynntang",
+      "repo": "keywake",
+      "version": "0.1.0",
+      "name": {
+        "zh": "Markdown 笔记",
+        "en": "Markdown Notes"
+      },
+      "description": {
+        "zh": "按文件夹整理本地笔记，搜索全文、编辑与预览 Markdown，支持导入导出。",
+        "en": "Organize local notes in folders, search titles and text, edit, preview, import and export Markdown."
+      },
+      "keywords": [
+        "Markdown 笔记",
+        "笔记",
+        "写笔记",
+        "Markdown Notes",
+        "notes",
+        "md",
+        "笔记本",
+        "记录",
+        "文档",
+        "便签",
+        "biji",
+        "markdown",
+        "notebook",
+        "note",
+        "editor"
+      ],
+      "author": "KeyWake",
+      "icon": "assets/markdown.png",
+      "homepage": "https://github.com/fynntang/KeyWake",
+      "platforms": [
+        "x86_64-pc-windows-msvc",
+        "aarch64-pc-windows-msvc",
+        "x86_64-apple-darwin",
+        "aarch64-apple-darwin"
+      ],
+      "packages": [
+        {
+          "target": "x86_64-pc-windows-msvc",
+          "url": "https://github.com/fynntang/KeyWake/releases/download/v0.0.0-alpha.20261219153212/KeyWake-Plugin-markdown-x86_64-pc-windows-msvc.zip",
+          "sha256": "e6b9be25e0784c31d29aac271842c91d37abdd4988c8ec76246aac91a86c7793",
+          "executable_sha256": "8eb1bbafea66fd0cc9f6c5fb5018eb05fc623bbfb15bc626aff976a2fef3eee7",
+          "manifest_sha256": "9d6abf6707fbf59f0f33890855027e92132566eb03fe2b0ed134a3d8aa869c80",
+          "bytes": 10898205
+        },
+        {
+          "target": "aarch64-pc-windows-msvc",
+          "url": "https://github.com/fynntang/KeyWake/releases/download/v0.0.0-alpha.20261219153212/KeyWake-Plugin-markdown-aarch64-pc-windows-msvc.zip",
+          "sha256": "c32a9dd42ce5fde74d032a3bb0a854445a1a1184926bafb69ca1f3df29bec417",
+          "executable_sha256": "a257bb7864bb8f6a2e22d00ec7943c67e2cc45614fda088b5667ed3595d622aa",
+          "manifest_sha256": "9d6abf6707fbf59f0f33890855027e92132566eb03fe2b0ed134a3d8aa869c80",
+          "bytes": 10400717
+        },
+        {
+          "target": "x86_64-apple-darwin",
+          "url": "https://github.com/fynntang/KeyWake/releases/download/v0.0.0-alpha.20261219153212/KeyWake-Plugin-markdown-x86_64-apple-darwin.zip",
+          "bytes": 10929346,
+          "sha256": "ecc131c8acf222b58f33900f85711a7cea8438d9bd24f908e6ed1433c13a99e2",
+          "executable_sha256": "5ebc06a4f3836643837046a945470b12a4b74b22b9ba6d0ec1c9fda9c7470f63",
+          "manifest_sha256": "9d6abf6707fbf59f0f33890855027e92132566eb03fe2b0ed134a3d8aa869c80"
+        },
+        {
+          "target": "aarch64-apple-darwin",
+          "url": "https://github.com/fynntang/KeyWake/releases/download/v0.0.0-alpha.20261219153212/KeyWake-Plugin-markdown-aarch64-apple-darwin.zip",
+          "bytes": 10352327,
+          "sha256": "f1e724c331c14d07e0d6a78363ffb5aa3bb11351ebb3028d7503fde8d25074a8",
+          "executable_sha256": "d42df05a54a0a4287355171f4dca47e696f9c9b98440f8e8d2f76e166e29843c",
+          "manifest_sha256": "9d6abf6707fbf59f0f33890855027e92132566eb03fe2b0ed134a3d8aa869c80"
+        }
+      ],
+      "feedback": {
+        "page": "https://github.com/fynntang/KeyWake/issues"
+      },
+      "releases": [
+        {
+          "version": "0.1.0",
+          "changes": {
+            "zh": "新增多级文件夹、全文搜索、Markdown 编辑与预览，本地自动保存和 .md 文件导入导出。",
+            "en": "Added nested folders, full-text search, editing, Markdown preview, local autosave and .md import and export."
+          }
+        }
+      ]
+    },
+    {
+      "id": "clipboard",
+      "owner": "fynntang",
+      "repo": "keywake",
+      "version": "0.1.0",
+      "name": {
+        "zh": "剪贴板",
+        "en": "Clipboard"
+      },
+      "description": {
+        "zh": "授权后在后台记录新复制的文本、图片和文件路径。本机加密保留 7 天，查看须验证身份，可暂停、搜索、收藏和清理。",
+        "en": "With permission, record new text, images and file paths in the background. Local encrypted history lasts 7 days by default. Verify to view. Pause, search, favorite or clear clips."
+      },
+      "keywords": [
+        "剪贴板",
+        "剪切板",
+        "复制历史",
+        "clipboard",
+        "clips",
+        "clipboard history",
+        "粘贴",
+        "历史",
+        "复制",
+        "合并",
+        "收藏",
+        "jiantieban",
+        "copy",
+        "paste",
+        "history",
+        "merge",
+        "favorites"
+      ],
+      "author": "KeyWake",
+      "icon": "assets/clipboard.png",
+      "homepage": "https://github.com/fynntang/KeyWake",
+      "platforms": [
+        "x86_64-pc-windows-msvc",
+        "aarch64-pc-windows-msvc"
+      ],
+      "packages": [
+        {
+          "target": "x86_64-pc-windows-msvc",
+          "url": "https://github.com/fynntang/KeyWake/releases/download/v0.0.0-alpha.20261219153212/KeyWake-Plugin-clipboard-x86_64-pc-windows-msvc.zip",
+          "sha256": "ce40dddd25678dc168f6c00ed4022b13376bb169c92ad77a2424d0b86cbd1d79",
+          "executable_sha256": "5d967d5fc9f127711d20097650a741636f3b02101e9421d35d3135cb2db1049c",
+          "manifest_sha256": "cb0732433510b56c953e0b0f066242dba24e8e5ecb074be1e6fb3950515a074e",
+          "bytes": 11392278
+        },
+        {
+          "target": "aarch64-pc-windows-msvc",
+          "url": "https://github.com/fynntang/KeyWake/releases/download/v0.0.0-alpha.20261219153212/KeyWake-Plugin-clipboard-aarch64-pc-windows-msvc.zip",
+          "sha256": "ef4c4aaabd4c81b14591d4775c97698b996af28c941467ae29d4d5431d823503",
+          "executable_sha256": "c1ceb9c89798d455c9f1ebae7134a8330f928a0f2f633aa854438121cb3fd60d",
+          "manifest_sha256": "cb0732433510b56c953e0b0f066242dba24e8e5ecb074be1e6fb3950515a074e",
+          "bytes": 10853672
+        }
+      ],
+      "feedback": {
+        "page": "https://github.com/fynntang/KeyWake/issues"
+      },
+      "releases": [
+        {
+          "version": "0.1.0",
+          "changes": {
+            "zh": "首次授权后随轻唤在后台启动，记住暂停选择。支持按天清理、分类搜索、收藏和多选合并复制。",
+            "en": "Starts with KeyWake after consent and remembers pauses. Set retention, filter, search, favorite and combine clips."
+          }
+        }
+      ]
+    },
+    {
+      "id": "polyglot",
+      "owner": "fynntang",
+      "repo": "keywake",
+      "version": "0.1.0",
+      "name": {
+        "zh": "聚合翻译",
+        "en": "Translation tabs"
+      },
+      "description": {
+        "zh": "独立窗口自动打开首个启用的翻译官网，其他站点按需加载",
+        "en": "Open the first enabled translation site automatically. Load other tabs on demand."
+      },
+      "keywords": [
+        "聚合翻译",
+        "翻译",
+        "translate",
+        "polyglot",
+        "有道",
+        "腾讯翻译",
+        "搜狗翻译",
+        "微软翻译",
+        "彩云小译",
+        "谷歌翻译",
+        "学术翻译",
+        "fanyi",
+        "translator",
+        "Youdao",
+        "Tencent",
+        "Sogou",
+        "DeepL",
+        "Bing",
+        "Caiyun",
+        "CNKI",
+        "Google"
+      ],
+      "author": "KeyWake",
+      "icon": "assets/polyglot.png",
+      "homepage": "https://github.com/fynntang/KeyWake",
+      "platforms": [
+        "x86_64-pc-windows-msvc",
+        "aarch64-pc-windows-msvc"
+      ],
+      "packages": [
+        {
+          "target": "x86_64-pc-windows-msvc",
+          "url": "https://github.com/fynntang/KeyWake/releases/download/v0.0.0-alpha.20261219153212/KeyWake-Plugin-polyglot-x86_64-pc-windows-msvc.zip",
+          "sha256": "3a9620ae2adbfce08fc42cd4caa4102649ae3335e73c6a45396e33ac3b51bd00",
+          "executable_sha256": "2c212549164f809c9b085e11ecbe3055385ba55017429386edc7ea2412d65cfd",
+          "manifest_sha256": "5a1930d75bac6d264c525e74de1d76d4206a5abbdacc7f2e750ae8ca4fe07aaf",
+          "bytes": 10896407
+        },
+        {
+          "target": "aarch64-pc-windows-msvc",
+          "url": "https://github.com/fynntang/KeyWake/releases/download/v0.0.0-alpha.20261219153212/KeyWake-Plugin-polyglot-aarch64-pc-windows-msvc.zip",
+          "sha256": "5670c499c3a6e677c4ae9711e8cfeea0d9ce9a944e97e122b2c2f295e7e3887b",
+          "executable_sha256": "27efe008fe7517e4d09787abba7ea8eb85f2fd3cc0200c0d53ae2b9f4cf8057c",
+          "manifest_sha256": "5a1930d75bac6d264c525e74de1d76d4206a5abbdacc7f2e750ae8ca4fe07aaf",
+          "bytes": 10396920
+        }
+      ],
+      "feedback": {
+        "page": "https://github.com/fynntang/KeyWake/issues"
+      },
+      "releases": [
+        {
+          "version": "0.1.0",
+          "changes": {
+            "zh": "按需打开翻译官网，自选并记住标签。Windows 使用系统 WebView2，支持手动在浏览器打开。",
+            "en": "Choose translation sites and remember enabled tabs. Windows uses WebView2, with a manual browser option."
+          }
+        }
+      ]
+    },
+    {
+      "id": "structured-data",
+      "owner": "fynntang",
+      "repo": "keywake",
+      "version": "0.1.0",
+      "name": {
+        "zh": "结构化数据工具",
+        "en": "Structured Data"
+      },
+      "description": {
+        "zh": "本地编辑和提取 JSON，转换 XML、YAML，清理配置文件，生成 Go、Java 与 TypeScript 类型。",
+        "en": "Explore JSON paths, convert XML and YAML, clean configuration files and generate Go, Java and TypeScript declarations locally."
+      },
+      "keywords": [
+        "JSON 编辑器",
+        "JSON 提取",
+        "JSON 格式化",
+        "JSON 校验",
+        "JSON",
+        "结构化数据工具",
+        "JSON Editor",
+        "JSON filter",
+        "JSON format",
+        "Structured Data",
+        "筛选",
+        "路径",
+        "提取",
+        "转换",
+        "压缩",
+        "校验",
+        "JSONC",
+        "TOML",
+        "INI",
+        "YAML",
+        "XML",
+        "proto",
+        "Go struct",
+        "Java class",
+        "TypeScript",
+        "filter",
+        "extract",
+        "format",
+        "convert",
+        "validate",
+        "json"
+      ],
+      "author": "KeyWake",
+      "icon": "assets/structured-data.png",
+      "homepage": "https://github.com/fynntang/KeyWake",
+      "platforms": [
+        "x86_64-pc-windows-msvc",
+        "aarch64-pc-windows-msvc",
+        "x86_64-apple-darwin",
+        "aarch64-apple-darwin"
+      ],
+      "packages": [
+        {
+          "target": "x86_64-pc-windows-msvc",
+          "url": "https://github.com/fynntang/KeyWake/releases/download/v0.0.0-alpha.20261219153212/KeyWake-Plugin-structured-data-x86_64-pc-windows-msvc.zip",
+          "sha256": "e9f32736d513c9549c44407fba7ce706e68eb955d6332d00401dcf9007514e90",
+          "executable_sha256": "b8cb7558e1a4896648ebee255c0df01ee248c0298f2f5b5c9baa35c16e31c4d2",
+          "manifest_sha256": "348f926d8f9280b58da18729c18972f9fe5a00397f6dc0896cce108d879c4096",
+          "bytes": 11082232
+        },
+        {
+          "target": "aarch64-pc-windows-msvc",
+          "url": "https://github.com/fynntang/KeyWake/releases/download/v0.0.0-alpha.20261219153212/KeyWake-Plugin-structured-data-aarch64-pc-windows-msvc.zip",
+          "sha256": "0b1b9d249ed33547cfdec4335bf2f8e9b7ce1d55ef3aa43c7a44488902dca971",
+          "executable_sha256": "675593e43aef644a3e10fa1fbd18bacb4d0cbbf538aebf42d7d2cfd15bc7cdc6",
+          "manifest_sha256": "348f926d8f9280b58da18729c18972f9fe5a00397f6dc0896cce108d879c4096",
+          "bytes": 10570930
+        },
+        {
+          "target": "x86_64-apple-darwin",
+          "url": "https://github.com/fynntang/KeyWake/releases/download/v0.0.0-alpha.20261219153212/KeyWake-Plugin-structured-data-x86_64-apple-darwin.zip",
+          "bytes": 11131009,
+          "sha256": "7b8e80696e91db6b621b0d30b1b249e9db722b481ca5f2b54cafc4f1a5f624b4",
+          "executable_sha256": "67becb0aa4a05cebd32389d16f6f32f69690cd75d88fc60df3161684a7efab23",
+          "manifest_sha256": "348f926d8f9280b58da18729c18972f9fe5a00397f6dc0896cce108d879c4096"
+        },
+        {
+          "target": "aarch64-apple-darwin",
+          "url": "https://github.com/fynntang/KeyWake/releases/download/v0.0.0-alpha.20261219153212/KeyWake-Plugin-structured-data-aarch64-apple-darwin.zip",
+          "bytes": 10539862,
+          "sha256": "0bf809ebd8fa4630bccb3e3b41eb3b6fa2ba63506035bf2830825a99bd49708b",
+          "executable_sha256": "1309b3f857987af2c1581333c9e59fbb4a4e40a2f2a66acd8404297c2ba79d94",
+          "manifest_sha256": "348f926d8f9280b58da18729c18972f9fe5a00397f6dc0896cce108d879c4096"
+        }
+      ],
+      "feedback": {
+        "page": "https://github.com/fynntang/KeyWake/issues"
+      },
+      "releases": [
+        {
+          "version": "0.1.0",
+          "changes": {
+            "zh": "支持本地打开、折叠、JSON 路径筛选和压缩转义、配置清理、XML 互转、Go / Java / TypeScript 类型生成。",
+            "en": "Open and fold local text, project and escape JSON, clean configuration files, convert XML and generate Go, Java and TypeScript declarations."
+          }
+        }
+      ]
+    }
+  ]
+}
