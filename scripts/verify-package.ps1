@@ -115,13 +115,7 @@ if ($config.BuildHost) {
     Add-BundleFile 'KeyWake.exe' "$release/KeyWake.exe"
     & "$PSScriptRoot/verify-icon.ps1" -Program "$bundle/KeyWake.exe"
     Add-BundleFile 'LICENSE' "$root/LICENSE"
-    Add-BundleFile '使用说明.txt'
-    $readme = [IO.File]::ReadAllText("$root/docs/usage.md")
-    $split = $readme.IndexOf('## 从源码构建', [StringComparison]::Ordinal)
-    if ($split -le 0 -or [IO.File]::ReadAllText("$bundle/使用说明.txt") -cne
-        ($readme.Substring(0, $split) + [Environment]::NewLine)) {
-        throw 'Usage instructions differ from docs/usage.md'
-    }
+    Add-BundleFile '使用说明.txt' "$root/docs/usage.md"
 }
 # Reconstruct the exact local index from the source and verified ZIP sizes/hashes.
 Add-BundleFile 'market/index.json'

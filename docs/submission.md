@@ -1,23 +1,56 @@
-# 向轻唤官方市场提交插件
+# 把插件提交给轻唤
 
-在 GitHub 选择 [Issues → 添加插件](https://github.com/fynntang/KeyWake/issues/new?template=add-plugin.yml)，或直接提交 PR。申请、生成分支和开 PR 都不会上架或运行插件。
+[文档首页](README.md) · [先在本机试用插件](first-plugin.md) · [审核规则](market.md)
 
-## 首次提交
+第一次提交单个 Windows x64 版本，填写 [GitHub「添加插件」表单](https://github.com/fynntang/KeyWake/issues/new?template=add-plugin.yml)。已有插件更新、macOS、Windows ARM64、多平台或自定义反馈接口，请直接提交 Pull Request（PR）。
 
-表单适合仅有一次发布记录的 Windows x64 插件。请使用公开仓库，填写小写的 GitHub 发布者与仓库名、插件 ID 和版本（如 `1.0.0`）。禁止使用 `dev-` 发布者和 `fynntang/keywake` 内置身份。请保持以下资料与包内 `plugin.json` 一致。
+**提交后先由维护者审核。** 合并仅保存审核记录。目前四平台自动发行只打包轻唤项目的插件，第三方记录可供本地审核试装，尚不会自动出现在用户的市场中。
 
-- 作者、名称、简介、更新记录与反馈页面。双语对象依次填 `zh`、`en`，各一行。反馈页用 `https://github.com/<owner>/<repo>/issues`，需已开启 Issues。
-- `system` 为 `false`，`executable` 和 `id` 相同。ZIP 根目录有 `plugin.json`、`<id>.exe`、`assets/icon.png`（256 × 256）及必要资源。
-- 上传固定版本资产，例如 `https://github.com/example/tools/releases/download/v1.0.0/hello.zip`。不能用 latest、临时链接或替换旧文件。版本链接本身不能证明文件未变，审核仍核对指纹。
-- 填写 ZIP 实际字节数（上限 64 MiB）及 ZIP、原生程序、原始清单各自的 64 位小写十六进制 SHA-256。对最终文件逐个运行 `(Get-FileHash -Algorithm SHA256 -LiteralPath 文件名).Hash.ToLowerInvariant()`。勿在公开 Issue 填写令牌、私人路径或用户数据。
+## 1. 准备要交给用户的 ZIP
 
-附上源码提交、可复现构建步骤、权限用途和测试证据。表单之外的功能、多版本更新或更多目标请直接按[市场审核指南](market.md)提交 PR，只增改自己的 `marketplaces/reviewed/<owner>.<repo>.<id>.json`，不提交二进制，不改内置索引。每个目标的 `url` 是相对暂存路径，`download_url` 是固定版本的公开下载地址。
+用自己的公开仓库和固定版本，例如 `sample/tools` 的 `hello` 版本 `1.0.0`。下面是 ZIP 打开后直接看到的内容，不要多套一层目录。
 
-## 维护者处理
+```text
+plugin.json
+hello.exe
+assets/icon.png
+locales/zh.json
+locales/en.json
+```
 
-1. 核实提交人和项目归属。具有写权限的维护者在原仓库为仍打开的申请添加 `review-plugin` 标签（首次使用需维护者创建该标签）。只有本次标记时的表单快照会进入处理流程。
-2. 工作流仅使用主分支上的受信脚本，将审核记录提交到 `plugin-review/<owner>.<repo>.<id>.json` 分支。它不访问投稿地址，不运行投稿代码，不写 main 或发送评论。在 Actions 运行摘要中点比较链接，人工核对变更仅为新增一份记录，再点 **Create pull request**。重复身份或已有同名分支会阻止新投稿。若仓库禁止分支写入，改走普通 PR。
-3. 在独立审核环境核实来源和程序，按记录的 `url` 将核实过的包暂存到 `marketplaces/reviewed/packages/<owner>/<repo>/<id>/<version>/<target>.zip`。从可信工作树运行 `pwsh -NoProfile -File scripts/verify-review.ps1`，核对程序、平台架构、清单、大小和三份指纹。脚本不会替人审核代码、发布者或权限。不要把未审核投稿中的脚本放进有写权限的流水线执行。
-4. 审核通过再合并。下一次官方构建读取已合并的审核记录和对应包，生成市场快照。已发布客户端不会自动信任新记录，需等包含新快照的版本发布。上架不授予内置特权。
+- macOS 的入口叫 `hello`，保留可执行权限。每个[目标](distribution.md#四个构建目标)单独打包，不能只改文件名。
+- 清单用 `protocol: 1`、`system: false`，`id` 和 `executable` 都写 `hello`。表单使用 256 × 256 PNG，清单的 `icon` 填 `assets/icon.png`。
+- 发布到自己仓库的固定版本，例如 `https://github.com/sample/tools/releases/download/v1.0.0/hello.zip`。请勿用 latest、临时链接或覆盖旧附件。
 
-本地运行 `python -B scripts/test_submission.py` 可用合成事件检查生成与拒绝路径。需要检查 JSON 结构时追加 `--sample target/submission-example`，示例指纹只用于本地测试。
+## 2. 计算表单里的四个数字
+
+先把最终 ZIP 解压到空目录 `unpacked`，在 ZIP 所在目录执行。大小按字节算，三个 SHA-256 分别对应 ZIP、解出的程序和原始清单。不要先编辑清单或重新打包，换行变化也会改变指纹。
+
+**Windows PowerShell**
+
+```powershell
+(Get-Item ./hello.zip).Length
+Get-FileHash -Algorithm SHA256 -LiteralPath ./hello.zip, ./unpacked/hello.exe, ./unpacked/plugin.json |
+  ForEach-Object { $_.Hash.ToLowerInvariant() + '  ' + $_.Path }
+```
+
+**macOS 终端**
+
+```sh
+wc -c < hello.zip
+shasum -a 256 hello.zip unpacked/hello unpacked/plugin.json
+```
+
+只复制大小和哈希值，别贴本机路径、令牌或用户数据。审核材料还要写明源码提交、构建步骤、权限用途、网络与数据使用、测试结果。
+
+## 3. 选一种提交方式
+
+**用表单**时，仓库用小写 `owner/repo`，插件 ID 用小写字母开头，只含小写字母、数字、短横线或下划线，最多 64 个字符。反馈页填该仓库已开启的 `https://github.com/<owner>/<repo>/issues`。作者、版本、中英文名称、简介和更新说明要与清单一致。每种语言各填一行，不改表单标题。
+
+**直接提 PR** 时，在仓库根目录用 Python 3.11 或更新版本生成一份示例。Windows 用 `python`，macOS 通常用 `python3`。每次指定新的输出目录。
+
+```sh
+python -B scripts/test_submission.py --sample target/submission-example
+```
+
+打开生成的 `sample.tools.hello.json`，按[字段说明](market.md#核对审核记录)替换所有示例资料和指纹。只提交自己的 `marketplaces/reviewed/<owner>.<repo>.<id>.json`，把审核材料写进 PR 描述。不要提交 ZIP、改内置索引、改审核脚本或申请内置权限。

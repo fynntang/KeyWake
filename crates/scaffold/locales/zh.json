@@ -1,7 +1,7 @@
 {
-  "help": "轻唤插件开发工具\n\n  KeyWake.exe plugin new <id>\n  KeyWake.exe --help\n\n在当前目录创建独立 Rust 插件，包含 SDK 源码和中英文语言包。\n示例  KeyWake.exe plugin new my-tool",
+  "help": "在当前可写目录生成独立 Rust 插件和 SDK。将下面的程序路径换成你的实际位置。\nWindows PowerShell  .\\KeyWake.exe plugin new my-tool | Out-Host\nmacOS  /Applications/KeyWake.app/Contents/MacOS/KeyWake plugin new my-tool",
   "usage": "命令或参数有误。",
-  "created": "插件工程已生成  {path}\n进入 {id} 目录后执行 cargo build --release --target-dir target。\n按工程内的 README.md 将运行文件安装到轻唤目录下的 plugins/local/{id}/{id}/。",
+  "created": "工程已生成到 {path}\n进入 {id}，按 README.md 编译并复制运行文件。在轻唤的插件市场启用开发者模式，点「加载未打包的插件」，选择工程内的 target/run/{id} 文件夹。",
   "invalid_id": "插件 ID 需以小写英文字母开头，最多 64 个字符，只能包含小写英文字母、数字、连字符和下划线，并须避开 Windows 保留名称。",
   "occupied": "目标已存在且不是可用的空目录。请换一个 ID 或使用新目录，原有文件已保留。",
   "write_error": "创建插件工程失败，请检查目标目录和写入权限。"

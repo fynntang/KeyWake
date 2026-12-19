@@ -1,139 +1,78 @@
-# 维护轻唤官方插件市场
+# 审核市场投稿
 
-## 一份随版本发布的离线目录
+[文档首页](README.md) · [作者投稿](submission.md) · [发行流程](distribution.md)
 
-打开「设置 → 插件市场」。轻唤只使用程序旁的 `market/index.json`，启动器编译时已固定这份文件的 SHA-256。旧市场配置、缓存、GitHub 地址、HTTPS 地址和本地索引都不能加入目录。官方目录升级需要一起更新可信的启动器、索引、图标和配套安装包。当前没有在线发布、下载服务或自动更新。
+插件会以当前用户的权限运行，可能访问本机文件、剪贴板和网络。指纹只能核实文件是否与送审版本一致。审核时还要查作者身份、发布权、源码、依赖、数据去向和实际行为。上架不授予系统插件身份、后台自启或用户权限。
 
-**首次使用时已安装插件为零。** 正式版只随包提供目录与图标，浏览、搜索、查看详情均无需下载插件。只有用户确认安装后才下载本机目标的插件 ZIP。本地验证版可直接使用随包的六份离线归档。在插件市场逐个点击「安装」并确认，校验通过后才会写入 `plugins/<owner>/<repo>/<id>/`。启动、重扫和升级不会自动安装缺少的插件。未安装剪贴板插件时不会弹出历史记录授权，也不会运行记录器。
+## 从 Issue 建立审查分支
 
-审核通过的第三方条目可随同一索引分发。第三方上架不会获得系统插件身份、自启动特权或用户授权。没有匹配审核记录或指纹不符的正式目录文件不会获得运行资格，请自行保留需要的旧文件。开发调试请按[第一个插件](first-plugin.md)显式启用本地开发目录 `dev-plugins/<owner>/<repo>/<id>/`，开发身份使用单独的 `dev-` 前缀，不继承正式插件的授权或数据。
+1. 按[投稿说明](submission.md)初审公开资料。只有具备写入、维护或管理权限的人给开放的 Issue 添加 `review-plugin` 标签时，[投稿工作流](../.github/workflows/plugin-submission.yml)才会继续。
+2. 工作流从 main 读取表单解析脚本，只把一条新记录写到 `plugin-review/<记录文件名>` 分支。它不下载投稿包、不执行投稿程序、不直接写 main。重复记录或已有同名分支会阻止创建。
+3. 从 Actions 运行摘要打开比较链接，确认改动范围后点 **Create pull request**。分支写入受限时，请作者直接提 PR。已有 PR 从下一步开始。
 
-**信任边界**　插件是使用当前用户权限运行的原生程序。程序漏洞或恶意代码可能访问本机文件、剪贴板和网络。审核及指纹核验无法保证插件行为安全，也无法防御启动器本身被替换。请认准发行渠道、开发者和完整身份，对不了解的程序取消安装，或[向轻唤提交需求](https://github.com/fynntang/KeyWake/issues)。请勿在公开反馈中附带私人数据。
+## 核对审核记录
 
-## 第三方如何提交
+一份 `marketplaces/reviewed/<owner>.<repo>.<id>.json` 对应一个发布者、仓库和插件。不要按显示名识别插件。保留 `dev-` 发布者前缀和 `fynntang/keywake` 身份，避开 Windows 设备名。
 
-1. 在本项目仓库提出审核变更。说明项目源码、版本对应提交、作者和发布权、构建步骤、依赖、所需权限与理由、数据存储和网络使用、支持目标与测试结果，提供可访问的项目主页和反馈页。只提交插件材料，切勿附带用户数据、凭据、私钥或历史记录。
-2. 把一个插件的完整 JSON 条目放在 `marketplaces/reviewed/<owner>.<repo>.<id>.json`。审核者单独取得每个目标的 ZIP（不得提交二进制到 Git），在本地暂存到该目录下的 `packages/<owner>/<repo>/<id>/<version>/<target>.zip`。只有审核后合并进仓库并构建到正式版本，客户端才能看到。提交者不修改内置插件索引、审核脚本或宿主信任配置。
-3. 审核者独立检查作者身份、源码差异、可复现构建或可信产物凭据、每个目标的真实程序和清单，核对下述三份提交指纹，复查权限、资源和安装后行为。使用可信版本的检查脚本验证材料，避免在受信任环境中运行来自待审核变更的脚本或程序。新版本或任何包内容变化须重新审核并更新记录，不能从临时获取的文件自动生成审核基准。
-4. 在仓库根目录使用 PowerShell 7.3+ 执行 `./scripts/verify-review.ps1`。全部记录按目标离线检查，不执行插件。然后在隔离测试包验证正确目标的安装、正常启动、反馈入口、结束、卸载和重装。构建脚本会再次检查审核材料。当前没有强制 GitHub 分支保护或自动审核服务，合并与发行仍需维护者把关。
+- `version`、`author`、`name`、`description`、`feedback`、`releases` 必须与所有包内清单一致。另填公开 HTTPS 主页 `homepage`、搜索词数组 `keywords`。
+- `icon` 可用内置图标名，或写 `assets/<owner>/<repo>/<id>.png`。后者取自包里的 `assets/icon.png`，各平台使用同一张 256 × 256 PNG，最多 1 MiB。
+- `platforms` 列出[完整 Rust 目标](distribution.md#四个构建目标)。每个目标在 `packages` 中恰好一条，同一版本分别提供下列数据。
 
-### 条目与目标包
-
-- 身份显式写入 `owner`、`repo`、`id`。发布者与仓库各 1–80 字符，使用小写英文、数字、短横线、下划线和点，字母或数字开头，不能以点结尾。ID 由小写字母开头，只含小写字母、数字、短横线和下划线，最多 64 字符。避开 Windows 保留名、`dev-` 发布者前缀和内置的 `fynntang/keywake`。同名插件按完整身份区分。
-- 索引条目写 `version`（数字开头，例如 `0.1.0`）、`author`、`name`、`description`、`feedback` 和 `releases`，与所有包内清单保持一致。再提供 `homepage`（公开 HTTPS）、`keywords`（字符串数组）、`icon`、`platforms` 和 `packages`。不填写 `bundled_bytes`。索引自定义图标写 `assets/<owner>/<repo>/<id>.png`，构建时从第一份经校验的包中读取 `assets/icon.png`。各包使用同一张 256 × 256 PNG，允许透明，最多 1 MiB。也可用内置图标名。
-- `platforms` 每个目标对应一个 `packages` 对象。同一个发布者、仓库和 ID 只写一份记录，所有目标版本一致。目标名区分大小写。每份包必须显式提交以下六项。
-
-| 字段 | 值 |
+| 字段 | 核对内容 |
 | --- | --- |
-| `target` | 例如 `x86_64-pc-windows-msvc` |
-| `url` | 严格使用 `packages/<owner>/<repo>/<id>/<version>/<target>.zip`，只支持相对路径 |
-| `bytes` | 最终 ZIP 的实际字节数，整数 |
-| `sha256` | 完整 ZIP 文件的 SHA-256 |
-| `executable_sha256` | 包中实际入口程序的 SHA-256 |
-| `manifest_sha256` | 包中 `plugin.json` 的原始字节 SHA-256，包括换行和编码 |
+| `target` | 与实际可执行文件的系统、架构一致 |
+| `download_url` | 投稿仓库固定版本的公开附件，形如 `https://github.com/<owner>/<repo>/releases/download/v<version>/<file>.zip` |
+| `url` | 本地暂存路径 `packages/<owner>/<repo>/<id>/<version>/<target>.zip` |
+| `bytes` | 最终 ZIP 的字节数 |
+| `sha256` | ZIP 的 SHA-256 |
+| `executable_sha256` | 包内入口程序的 SHA-256 |
+| `manifest_sha256` | 原始 `plugin.json` 的 SHA-256 |
 
-三份指纹均为 64 位小写十六进制字符串。作者在生成最终 ZIP 后可用 `(Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()` 分别核对 ZIP、装入包的程序和清单。改动打包顺序、时间戳或压缩参数也可能改变 ZIP 指纹。脚本只比较第三方已提交值；六个内置插件由维护者在受控构建中从源码打包并计算。
+每项指纹均为 64 位小写十六进制。要求作者事先提交，维护者独立核对。不要用下载结果自动改写审核基准。包内容或版本变化就重新审核。
 
-ZIP 根目录直接放 `plugin.json`、入口和资源。清单写 `protocol: 1`、`system: false`，`id` 和 `executable` 都只填 ID，不带扩展名。若声明 `platforms` 必须包含包的目标。保留 `locales/zh.json`、`locales/en.json` 和需要的资源。只打包实际文件，使用正斜杠，禁止链接、绝对路径、上级跳转、嵌套外壳目录、加密、重叠或大小写冲突的路径。ZIP 最多 64 MiB、展开合计 128 MiB、512 项，清单最多 256 KiB，单个语言文件最多 1 MiB。最终索引格式版本为 1，最大 512 KiB，含系统插件最多 256 个条目。
+## 验包和试装
 
-### 在本机生成完整审核样例
-
-仅用于隔离测试。在 Windows x64 的仓库根目录执行下列命令。两个样例均从仓库 Hello 工程生成，测试身份、示例反馈域名和图标用于检查同名隔离。生成器只针对本地测试工程，不能用于替第三方包建立信任。构建输出请使用未存在的新目录。
-
-```powershell
-cargo build --release --locked -p hello --target-dir target
-if ($LASTEXITCODE) { throw 'Hello build failed' }
-./scripts/new-review-sample.ps1 -ReviewDirectory target/review-hello -Owner alice
-./scripts/new-review-sample.ps1 -ReviewDirectory target/review-hello -Owner bob
-Get-Content -Raw target/review-hello/alice.tools.hello.json
-./scripts/verify-review.ps1 -ReviewDirectory target/review-hello
-./scripts/test-review.ps1
-./scripts/build.ps1 -BundleName KeyWake-ChoiceReview -ReviewDirectory target/review-hello
-[IO.Compression.ZipFile]::CreateFromDirectory("$PWD/target/KeyWake-ChoiceReview","$PWD/target/KeyWake-ChoiceReview-x64.zip")
-./scripts/verify-package.ps1 -BundleName KeyWake-ChoiceReview -ReviewDirectory target/review-hello
-./scripts/test-market.ps1 -Stage final  # 隔离 Windows 桌面运行双样例测试
-```
-
-在隔离环境的市场搜索 `hello`。应能分别看到 `alice/tools/hello` 和 `bob/tools/hello`，按完整身份区分安装、使用、反馈和卸载。测试目录参数只影响本次源码构建及验包，正式发布时不传。任何篡改已构建目录的操作只在独立副本进行。
-
-## 正式构建与交付
-
-请参阅[四目标打包与增量发行](distribution.md)。正式附件名不含版本，下载地址保留不可变标签。首版 v0.0.0-alpha.20261219132301 的历史链接继续有效。
-
-### 本地离线验证
-
-不传 `-ReleaseBase` 时，默认目录为 `KeyWake-Local`，插件 ZIP 位于 `market/packages/`。此包用于离线试用，不能替代轻量正式包。两种模式都不预装插件。
+在隔离环境核对源码提交、可复现构建过程或可信构建证明。把每个目标的 ZIP 按记录的 `url` 放到 `marketplaces/reviewed/` 下，不提交二进制。在可信仓库根目录用 PowerShell 7.3+ 执行下列命令。请用可信脚本和纯数据记录，勿把投稿者修改的脚本带进有写权限的作业。
 
 ```powershell
-./scripts/build.ps1
-[IO.Compression.ZipFile]::CreateFromDirectory("$PWD/target/KeyWake-Local","$PWD/target/KeyWake-Local-x64.zip")
-./scripts/verify-package.ps1
+pwsh -NoProfile -File scripts/verify-review.ps1
 ```
 
-## 卸载与恢复
+脚本逐条检查暂存包、程序架构、清单和指纹，不运行插件。ZIP 最多 64 MiB、512 项，展开合计最多 128 MiB，清单最多 256 KiB。只打包普通文件，路径使用正斜杠，禁用绝对路径、上级跳转、链接、加密和忽略大小写后的重名。每条审核记录最多 512 KiB，最多 250 条。
 
-**卸载不可恢复，重装从初始状态开始。** 卸载前把重要内容备份到插件目录和轻唤管理的数据目录之外。结束运行中的插件、后台实例及分离窗口。从市场详情或已安装详情发起卸载，确认前核对开发者和完整的 `owner/repo/id`。
+在 Windows x64 可用[源码构建环境](build.md)运行 `./scripts/build.ps1 -BundleName KeyWake-Review`，在隔离目录打开 `target/KeyWake-Review/KeyWake.exe`。确认能找到匹配架构的条目，手动安装后再测试启动、拒绝授权、反馈入口、退出、卸载和重装。**只用测试数据，卸载会清除该插件的受管数据。** 其他架构还要在对应平台测试。
 
-- 确认后删除该插件的程序目录。轻唤还会检查当前数据根目录及设置中记录的历次数据根目录，清除明确属于该插件的数据、配置、缓存、历史和草稿，以及对应的固定项、最近使用和插件偏好。
-- 遇到运行中实例、归属不明、目录重叠或链接时，会阻止卸载。请先查明提示原因，避免手工删除共享目录。
-- 卸载后仅在市场再次手动安装才会恢复程序。六份系统插件安装包只含程序、清单、图标和语言资源。重新安装无法找回原来的笔记、任务、剪贴板历史或稿纸。
-- 原位升级请按[升级说明](../plugins/README.md)合并新版文件，保留原插件身份和数据。
+审核合并后，记录留在 [reviewed](../marketplaces/reviewed/)。本地构建可读取记录和暂存包。当前四平台发布脚本只接收[项目自有插件](../marketplaces/index.json)，无法靠合并第三方记录自动分发。不要把投稿者改成项目身份绕过限制。
 
 ## 反馈与更新记录
 
-新市场插件的索引条目和包内 `plugin.json` 都应填写相同的 `author`、`version` 和 `feedback`。新建工程的作者和反馈页面留给开发者填写。本地运行时，缺少可用反馈地址会提示尚未配置。
+`releases` 最新在前，`date` 可省略。示例为清单中的两个字段。
 
 ```json
 {
-  "author": "Example Tools",
-  "version": "0.2.0",
   "feedback": {
     "page": "https://tools.example.org/issues",
     "endpoint": "https://tools.example.org/api/feedback"
   },
   "releases": [
-    {
-      "version": "0.2.0",
-      "date": "2026-01-02",
-      "changes": { "zh": "支持重置计数", "en": "Added a reset button" }
-    },
-    {
-      "version": "0.1.0",
-      "changes": { "zh": "支持点击计数", "en": "Added a click counter" }
-    }
+    { "version": "1.0.0", "changes": { "zh": "新增计数器", "en": "Added a counter" } }
   ]
 }
 ```
 
-- `releases` 在清单与索引中保持同步，最新在前。`date` 可省略。`changes` 按用户界面语言显示，并在缺少文案时回退。
-- `packages[].bytes` 为必填的 ZIP 实际字节数，须在归档完成后读取。市场显示下载大小，已安装列表按程序和资源文件大小求和，跳过链接、缓存、历史和用户数据。两者通常不同。
-- `feedback.page` 填实际反馈页面。用户可以复制报告，在网页中粘贴并提交。`feedback.endpoint` 可省略。若填写，须能直接接收下方的请求。两者均要求公开 HTTPS，不能包含用户名、密码、查询参数或片段，不能指向私网地址。
+`page` 是用户打开后自行提交的网页。只有作者提供专用接口才填 `endpoint`。两者都必须是公开 HTTPS 地址，不能带凭据、查询参数、片段或指向私网。
 
-用户选择通过接口提交时，轻唤向 `endpoint` 发送 UTF-8 编码的 `POST` 请求，内容类型为 `application/json`。协议版本为 1。接口应直接返回 2xx 表示成功，客户端不跟随重定向。
+用户确认后，客户端才向接口发送 UTF-8 的 `POST application/json`。接口须直接返回 2xx，客户端不跟随重定向。
 
 ```json
 {
   "version": 1,
   "plugin_id": "sample/tools/hello",
-  "plugin_version": "0.1.0",
+  "plugin_version": "1.0.0",
   "title": "计数未更新",
-  "description": "点一次按钮后，数字仍为零。",
-  "steps": "打开示例，按下计数按钮。"
+  "description": "点击按钮后计数仍为零。",
+  "steps": "打开示例，点击一次计数按钮。"
 }
 ```
 
-`plugin_id` 使用完整身份 `owner/repo/id`。插件版本未知时 `plugin_version` 为空字符串。报告文字去掉首尾空白后按 Unicode 字符计数。标题必填，最多 150 字符。说明必填，最多 4000 字符。复现步骤可空，最多 2000 字符。提交前请检查报告，移除敏感数据。
-
-## 同一版本提供多个目标包
-
-选择依据是启动器自身的操作系统和编译架构，模拟运行时可能与物理 CPU 不同。只有对应实际目标包的条目才会显示。下表是编译和命名约定，当前 Windows x64 交付不代表已在这些平台分别完成实机验证。非 Windows 提交此处使用单一架构的 ELF 或 Mach-O 程序，仍需在目标平台实测依赖和启动。
-
-| 系统与进程架构 | Rust 编译目标示例 | 索引 `packages[].target` 与清单 `platforms` 值 | ZIP 根目录程序 |
-| --- | --- | --- | --- |
-| Windows x64 | `x86_64-pc-windows-msvc` | `x86_64-pc-windows-msvc` | `hello.exe` |
-| Windows ARM64 | `aarch64-pc-windows-msvc` | `aarch64-pc-windows-msvc` | `hello.exe` |
-| Windows x86（32 位） | `i686-pc-windows-msvc` | `i686-pc-windows-msvc` | `hello.exe` |
-| macOS Intel | `x86_64-apple-darwin` | `x86_64-apple-darwin` | `hello` |
-| macOS Apple 芯片 | `aarch64-apple-darwin` | `aarch64-apple-darwin` | `hello` |
-| Linux x64 | `x86_64-unknown-linux-gnu` | `x86_64-unknown-linux-gnu` | `hello` |
-| Linux ARM64 | `aarch64-unknown-linux-gnu` | `aarch64-unknown-linux-gnu` | `hello` |
+插件版本未知时用空字符串。去除首尾空白后，标题和说明必填，上限分别为 150、4000 个 Unicode 字符。复现步骤可选，最多 2000 个字符。提交前请移除私人信息。

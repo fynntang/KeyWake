@@ -17,7 +17,7 @@
 
 ## 插件市场
 
-正式市场只读取随包索引，校验构建时绑定的摘要。每个目标固定包、程序和清单指纹，第三方提交须经仓库审核并纳入新版。参阅[审核与发布指南](../docs/market.md)。本地测试需显式开启“插件市场 → 开发者模式”，选择“加载未打包的插件”或使用独立的 `dev-plugins/<owner>/<repo>/<id>/`，开发插件数据另存，停用不删除。
+正式市场默认读取随包索引并校验摘要，手动刷新可获取当前会话的官方目录。每个目标固定包、程序和清单指纹，第三方提交须经仓库审核并纳入新版。参阅[审核与发布指南](../docs/market.md)。本地测试需显式开启“插件市场 → 开发者模式”，选择“加载未打包的插件”或使用独立的 `dev-plugins/<owner>/<repo>/<id>/`，开发插件数据另存，停用不删除。
 
 发布新插件时，在索引和安装包清单中同步填写 `author`、`version`、`feedback.page`。有接口时可填 `feedback.endpoint`。地址必须使用公开 HTTPS，不含查询、凭据或片段。按最新版本在前维护 `releases` 和中英文说明。市场条目可用 `packages[].bytes` 标记实际 ZIP 字节数，已安装大小按运行文件计算。未配置反馈的插件仍可在本地打开。详见[反馈与更新记录](../docs/market.md#反馈与更新记录)。
 
@@ -50,10 +50,10 @@
 
 ## 插件开发与本地化
 
-1. 在试用目录运行 `.\KeyWake.exe plugin new my-tool | Out-Host`。按[第一个插件](../docs/first-plugin.md)编译，把程序、`plugin.json`、`locales/`、`assets/` 及运行时资源装到 `dev-plugins/local/my-tool/my-tool/`，在搜索框按 **F5** 重扫。
+1. 按[第一个插件](../docs/first-plugin.md)的 Windows 或 Mac 步骤编译计数器，在开发者模式加载 `target/run/my-tool`。
 2. ID 以小写英文字母开头，可使用小写英文字母、数字、短横线和下划线，避开 Windows 设备名。`executable` 保持与 ID 一致并省略后缀，`protocol` 对齐[协议版本](../crates/protocol/src/lib.rs)。
 3. 在 `languages` 声明支持的语言，为 `name`、`description`、`commands`、`keywords` 分别填写 `zh` 和 `en`。搜索覆盖两种语言的名称、指令与关键词。每个插件在运行时读取程序旁的 `locales/zh.json` 和 `locales/en.json`，用 `keywake_sdk::messages().text("title")` 获取标题。独立调试时可把 `KEYWAKE_LOCALES_DIR` 临时设为语言包目录的绝对路径。
-4. 更新前关闭插件所有窗口，保留原身份和数据，只更新运行文件，再按 **F5**。可用 `cargo test --workspace --locked` 检查代码，并从“常规”切换语言和主题检查界面。
+4. 更新前在插件详情点「结束运行」，保留原身份和数据，只更新运行文件，再按 **F5**。可用 `cargo test --workspace --locked` 检查代码，并从“常规”切换语言和主题检查界面。
 
 手动复制的清单可以声明 `"platforms": ["x86_64-pc-windows-msvc"]`。标识匹配轻唤当前进程的操作系统与处理器架构。缺省时仍检查实际程序格式与架构。程序不兼容时不会启动，按 **F5** 后查看“已安装”中的扫描提示。
 
@@ -61,4 +61,4 @@
 
 ## Official market
 
-Use the [review guide](../docs/market.md) to submit native programs for the next official snapshot. Local testing requires explicit opt-in under Plugin Market → Developer mode. Load an unpacked plugin folder or use `dev-plugins/<owner>/<repo>/<id>/` and press F5.
+Start with the [counter tutorial](../docs/first-plugin.en.md). Use the [review guide](../docs/market.md) to submit native programs for the next official snapshot. Local testing requires explicit opt-in under Plugin Market → Developer mode. Load an unpacked plugin folder or use `dev-plugins/<owner>/<repo>/<id>/` and press F5.
