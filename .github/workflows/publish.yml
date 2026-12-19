@@ -32,15 +32,17 @@ jobs:
           esac
           git clone --quiet --branch main "https://github.com/$GH_REPO.git" repo
           git -C repo merge-base --is-ancestor "$GITHUB_SHA" origin/main
+          test "$(git -C repo rev-parse origin/main)" = "$GITHUB_SHA"
           git -C repo checkout -q --detach "$GITHUB_SHA"
           gh api "repos/$GH_REPO/actions/workflows/distribution.yml/runs?event=push&status=success&per_page=50" > runs.json
           run=""
+          branch="codex/alpha-${TAG#v0.0.0-alpha.}"
           while read -r candidate sha; do
             git -C repo merge-base --is-ancestor "$sha" "$GITHUB_SHA" || continue
             git -C repo diff --quiet "$sha" "$GITHUB_SHA" -- . ':(exclude).github/workflows/publish.yml' || continue
             run=$candidate
             break
-          done < <(jq -r '.workflow_runs[] | select(.head_repository.full_name == "fynntang/KeyWake" and .path == ".github/workflows/distribution.yml" and (.head_branch | startswith("codex/alpha-"))) | [.id,.head_sha] | @tsv' runs.json)
+          done < <(jq -r --arg branch "$branch" '.workflow_runs[] | select(.head_repository.full_name == "fynntang/KeyWake" and .path == ".github/workflows/distribution.yml" and .head_branch==$branch) | [.id,.head_sha] | @tsv' runs.json)
           test -n "$run" || { echo 'No matching verified push. Build the release branch first.'; exit 1; }
           echo "Verified source run $run"
           gh api "repos/$GH_REPO/actions/runs/$run/jobs" > jobs.json
@@ -123,3 +125,17 @@ jobs:
           jq -r '.assets[] | [(.digest|sub("^sha256:";"")),.name] | join("  ")' published.json | sort > remote.txt
           (cd dist && sha256sum * | sort) > local.txt
           diff local.txt remote.txt
+      - name: Activate verified catalog and baseline together
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Fast-forward only. Concurrent changes to main must not be overwritten.
+          tree=$(gh api "repos/$GH_REPO/git/commits/$GITHUB_SHA" --jq .tree.sha)
+          updated=$(jq -n --arg tree "$tree" --rawfile index dist/index.json --rawfile baseline dist/baseline.json \
+            '{base_tree:$tree,tree:[{path:"marketplaces/published/index.json",mode:"100644",type:"blob",content:$index},{path:"marketplaces/baseline.json",mode:"100644",type:"blob",content:$baseline}]}' | \
+            gh api "repos/$GH_REPO/git/trees" --input - --jq .sha)
+          rev=$(jq -n --arg tree "$updated" --arg parent "$GITHUB_SHA" --arg msg "Activate verified market $TAG" \
+            '{tree:$tree,parents:[$parent],message:$msg}' | gh api "repos/$GH_REPO/git/commits" --input - --jq .sha)
+          gh api -X PATCH "repos/$GH_REPO/git/refs/heads/main" -f sha="$rev" -F force=false --jq .object.sha

@@ -1,9 +1,13 @@
 name: KeyWake distribution
 on:
   push:
-    branches: [codex/alpha-20261219153212]
+    branches: ['codex/alpha-*']
   workflow_dispatch:
     inputs:
+      check_baseline:
+        description: 'Verify all native inputs match the published baseline without building'
+        type: boolean
+        default: false
       release_tag:
         description: 'Unique v0.0.0-alpha.YYYYMMDDHHmmss tag (empty uses launcher version)'
         type: string
@@ -48,6 +52,7 @@ jobs:
         env:
           TAG: ${{ inputs.release_tag }}
         run: |
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then TAG="v0.0.0-alpha.${GITHUB_REF_NAME#codex/alpha-}"; fi
           if [[ -n "$TAG" ]]; then
             [[ "$TAG" =~ ^v0\.0\.0-alpha\.[0-9]{14}$ ]]
             echo "KEYWAKE_RELEASE_TAG=$TAG" >> "$GITHUB_ENV"
@@ -57,25 +62,33 @@ jobs:
           opts=()
           if test -f marketplaces/baseline.json; then opts+=(--baseline marketplaces/baseline.json); fi
           python -B scripts/increment.py --target "$TARGET" --output target/plan.json "${opts[@]}"
+      - name: Check published baseline
+        if: inputs.check_baseline
+        shell: bash
+        run: |
+          python -c 'import json; p=json.load(open("target/plan.json")); assert not p["build_host"] and set(p["inputs"]) == set(p["reuse"]); print("Reused",len(p["reuse"]),"plugins and launcher")'
       - name: Windows distribution
-        if: runner.os == 'Windows'
+        if: inputs.check_baseline != true && runner.os == 'Windows'
         shell: pwsh
         run: ./scripts/windows-dist.ps1 -Target $env:TARGET -Plan target/plan.json -Output target/dist
       - name: Mac distribution
-        if: runner.os == 'macOS'
+        if: inputs.check_baseline != true && runner.os == 'macOS'
         shell: bash
         run: |
           xcrun metal --version || xcodebuild -downloadComponent MetalToolchain
           version=$(python -c 'import tomllib; print(tomllib.load(open("launcher/Cargo.toml","rb"))["package"]["version"])')
           python -B scripts/mac.py --target "$TARGET" --version "$version" --plan target/plan.json --out target/dist
       - shell: bash
+        if: inputs.check_baseline != true
         run: cp target/plan.json target/dist/
       - uses: actions/upload-artifact@v4
+        if: inputs.check_baseline != true
         with:
           name: ${{ matrix.target }}
           path: target/dist/
           if-no-files-found: error
   aggregate:
+    if: inputs.check_baseline != true
     needs: build
     runs-on: ubuntu-latest
     steps:
@@ -90,6 +103,7 @@ jobs:
           TAG: ${{ inputs.release_tag }}
         run: |
           python3 -B scripts/test_aggregate.py
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then TAG="v0.0.0-alpha.${GITHUB_REF_NAME#codex/alpha-}"; fi
           if [[ -n "$TAG" ]]; then export KEYWAKE_RELEASE_TAG="$TAG"; fi
           python3 -B scripts/aggregate.py target/downloads target/publish
           cd target/publish && sha256sum -c SHA256SUMS.txt
